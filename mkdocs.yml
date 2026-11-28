@@ -65,6 +65,7 @@ extra_css:
 
 extra_javascript:
   - assets/javascripts/mermaid-11.16.0.min.js
+  - assets/javascripts/home.js
 
 # Plugins
 plugins:
