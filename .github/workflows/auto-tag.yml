@@ -167,12 +167,43 @@ jobs:
           fi
 
           VERSION=$(uv version --short)
+          git fetch --force --no-tags origin \
+            "+refs/tags/v*:refs/tags/v*"
           INITIAL_RELEASE=false
           if [[ -z "$(git tag --list 'v[0-9]*')" ]]; then
             INITIAL_RELEASE=true
           fi
-          if PARENT_SHA=$(git rev-parse --verify "${SOURCE_SHA}^1") && \
-             git cat-file -e "${PARENT_SHA}:pyproject.toml"; then
+          PARENT_SHA=""
+          MERGED_RELEASE_TAGS=""
+          if PARENT_SHA=$(git rev-parse --verify "${SOURCE_SHA}^1" 2>/dev/null); then
+            MERGED_RELEASE_TAGS=$(git tag --merged "${PARENT_SHA}" 'v[0-9]*')
+          fi
+          if [[ -n "${MERGED_RELEASE_TAGS}" ]]; then
+            PREVIOUS_VERSION=$(MERGED_TAGS="${MERGED_RELEASE_TAGS}" \
+              uv run --no-project --with packaging==26.2 python3 - <<'PY'
+          import os
+
+          from packaging.version import InvalidVersion, Version
+
+          candidates: list[tuple[Version, str]] = []
+          for raw_tag in os.environ["MERGED_TAGS"].splitlines():
+              tag = raw_tag.strip()
+              if not tag.startswith("v"):
+                  continue
+              raw_version = tag[1:]
+              try:
+                  parsed = Version(raw_version)
+              except InvalidVersion:
+                  continue
+              if str(parsed) == raw_version and parsed.local is None:
+                  candidates.append((parsed, raw_version))
+          if not candidates:
+              raise SystemExit("::error::No canonical PEP 440 v* release tags found in ancestry.")
+          print(max(candidates, key=lambda item: item[0])[1])
+          PY
+            )
+          elif [[ -n "${PARENT_SHA}" ]] && \
+               git cat-file -e "${PARENT_SHA}:pyproject.toml"; then
             PREVIOUS_VERSION=$(git show "${PARENT_SHA}:pyproject.toml" | python3 -c \
               'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["project"]["version"])')
           elif [[ "${INITIAL_RELEASE}" == "true" ]]; then
