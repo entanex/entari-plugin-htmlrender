@@ -14,7 +14,7 @@ icon: lucide/rocket
 
 ```mermaid
 flowchart LR
-    A["创建 release/vX.Y.Z PR\n用 uv version 更新 pyproject.toml"] --> B["Squash Merge 到 main"]
+    A["创建 release/vX.Y.Z PR\n用 uv version 更新 pyproject.toml"] --> B["Rebase Merge 到 main"]
     B --> C["auto-tag.yml\n等待 5 项必过工作流全部通过"]
     C --> D["校验版本号递增与打包预检\n创建不可变标签 vX.Y.Z"]
     D --> E["publish.yml\n构建 · twine 检查 · OIDC 发布 PyPI"]
@@ -52,7 +52,7 @@ make build-artifacts # 执行 uv build --no-sources、twine check 与 verify_dis
 
 ## 仓库治理与分支保护
 
-仓库在 `.github/rulesets/protect-main.json` 中定义了 `main` 分支的目标保护规则（线性提交历史、仅 Squash Merge、至少 1 位非作者维护者审批、推送重置旧审批、解决全部对话、5 项必过状态检查、禁止强推与删除）。
+仓库在 `.github/rulesets/protect-main.json` 中定义了 `main` 分支的目标保护规则（线性提交历史、仅 Rebase Merge、至少 1 位非作者维护者审批、推送重置旧审批、解决全部对话、5 项必过状态检查、禁止强推与删除）。
 
 !!! warning "远端 Ruleset 同步提醒"
     仓库内的 `.github/rulesets/protect-main.json` 只是规则定义文件，**不会**自动同步到 GitHub 远端设置。在确认 GitHub 仓库已启用对应 Ruleset 并完成核验前，维护者合并 PR 时需人工确认各项检查与审批状态。

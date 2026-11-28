@@ -52,10 +52,10 @@ CI 还会在 Python 3.11–3.14 上运行 pytest/coverage 与 Entari 0.19.x 插�
 
 1. 从最新 `main` 创建一个聚焦单一主题的短生命周期分支。
 2. 同步提交实现、测试以及受到影响的用户或维护者文档。
-3. 使用 [Angular 风格提交消息](docs/project/contributing.md#提交消息规范conventional-commits)，并让 PR 标题可直接作为 squash commit subject。
+3. 每个提交均使用 [Angular 风格提交消息](docs/project/contributing.md#提交消息规范conventional-commits)，保持提交粒度清晰以支持线性变基合并。
 4. 在 PR 描述中写明动机、方案、兼容性、风险和实际验证结果。
 5. 处理 review，更新到最新 `main`，等待所有适用 checks 重新通过。
-6. 默认使用 **Squash and merge**，合并后删除功能分支。
+6. 默认使用 **Rebase and merge** 保持线性提交历史，合并后删除功能分支。
 
 仓库以 `.github/rulesets/protect-main.json` 定义 `main` 的目标约束，但 Ruleset 文件不会自动写入 GitHub 远端。截至 2026-07-14 的审计尚未启用该远端 Ruleset；启用并重新审计前，维护者必须人工核对 checks 与 review 状态。详见 [参与贡献与本地开发](docs/project/contributing.md)与[发布流程、文档版本与仓库治理](docs/project/release-and-governance.md)。
 
@@ -63,7 +63,7 @@ CI 还会在 Python 3.11–3.14 上运行 pytest/coverage 与 Entari 0.19.x 插�
 
 文档相关 PR 会先在只读的 `pull_request` workflow 中严格构建，再由受信任的 `workflow_run` 部署预览并评论链接。该流程支持 fork PR；部署 workflow 不会 checkout fork 分支，也不会把 artifact 当作 workflow script 执行，但预览中的 HTML/JavaScript 会在 reviewer 的浏览器中执行。预览只是正式站点同一 GitHub Pages origin 下的路径，必须视为不可信内容，不能依赖该 origin 中的 secret 或可信 `localStorage`。PR 关闭后，预览会自动清理。
 
-正式发布由合并后的 `main` push 检测 `project.version` 前后差异；只有版本实际变化才创建 tag。因此 fork PR 可以正常成为版本 PR，而普通依赖配置变更不会误发布。
+正式发布由合并后的 `main` push 对比 `project.version` 与历史中最近已发布的 `v*` 标签；只有版本实际递增才创建新 tag。因此多提交的 Rebase Merge PR 与 fork PR 都可以正常成为版本 PR，而普通依赖配置变更不会误发布。
 
 TestPyPI 发布仅由维护者手动触发，不会为每个 PR 自动上传，也不是 required check。
 
