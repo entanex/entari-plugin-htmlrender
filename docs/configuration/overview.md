@@ -23,14 +23,17 @@ plugins:
       max_concurrency: 2
     graphics:        # (5)!
       backends: [pillow]
-    resources:       # (6)!
+    tools:           # (6)!
+      enabled: false
+    resources:       # (7)!
       local_access:
         allowed_paths: [templates, assets, fonts]
       remote_access:
         allow_hosts: [cdn.example.com]
-    observability:   # (7)!
+    observability:   # (8)!
       sentry: false
       prometheus: false
+      redact_sensitive_data: true
 ```
 
 1. HTML 渲染后端 ID：`takumi`、`playwright`、第三方 Provider ID 或 `null`（不启用 HTML 渲染，仅保留模板转 HTML、资源与绘图能力）。
@@ -38,8 +41,9 @@ plugins:
 3. 当前所选 `provider` 的专属配置，由对应后端负责校验。当 `provider: null` 时必须为空。
 4. 各 HTML 后端共用的 Markdown 主题和渲染预算。
 5. 独立的 Pillow / Skia 绘图配置，不依赖 `provider`。
-6. 本地路径白名单、远程请求防护、缓存、模板与 Filehost 设置。
-7. 可选的 Sentry 与 Prometheus 指标上报开关。
+6. 内置 LLM 绘图工具（`draw_card`、`draw_chart`、`draw_diagram`、`draw_canvas`）开关与预算，默认关闭。
+7. 本地路径白名单、远程请求防护、缓存、模板与 Filehost 设置。
+8. 可选的 Sentry 与 Prometheus 指标上报开关，默认开启敏感信息脱敏。
 
 ## 顶层配置项一览
 
@@ -48,10 +52,11 @@ plugins:
 | `provider` | `null` | [Takumi](takumi.md) · [Playwright](playwright.md) |
 | `startup` | `"off"` | 见下方 [启动策略与生命周期](#startup-lifecycle) |
 | `provider_config` | `{}` | 由所选后端解析，不可在顶层混写后端专属键 |
-| `html` | 见下方预算表 | 见下方 [HTML 渲染预算](#html-budget) |
+| `html` | 浅色主题和默认预算 | [Markdown 主题](../guides/rendering.md#markdown-theme)与 [HTML 渲染预算](#html-budget) |
 | `graphics` | `backends: []` | [绘图后端配置（Pillow / Skia）](graphics.md) |
+| `tools` | `enabled: false` | [LLM 内置绘图工具](../project/llm-drawing-tools.md) |
 | `resources` | 默认拒绝本地与内网 | [资源访问、Filehost 与安全](resources-and-security.md) |
-| `observability` | 全部关闭 | [可观测性与监控](resources-and-security.md#observability) |
+| `observability` | 监控关闭、脱敏开启 | [可观测性与监控](resources-and-security.md#observability) |
 
 ## 环境变量与 `.env`
 

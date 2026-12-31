@@ -9,7 +9,7 @@ icon: lucide/cpu
 **Takumi** 是基于 Rust (`takumi-py>=0.5.0`) 的进程内原生渲染引擎，不需要安装任何浏览器即可将静态 HTML、Markdown、纯文本与 Jinja2 模板渲染为图片。
 
 ```bash
-uv add "entari-plugin-htmlrender[takumi]>=0.2.0"
+uv add "entari-plugin-htmlrender[takumi]>=0.2.1"
 ```
 
 ## 字体配置 { #fonts }
@@ -75,8 +75,9 @@ provider_config:
 | `max_concurrency` | `int` | `min(CPU核数, 4)` | Takumi 内部执行并发数（`1..64`） |
 | `compiled_cache_max_entries` | `int` | `128` | 插件层 HTML 编译结果缓存条目上限（`0..4096`） |
 | `compiled_cache_max_source_bytes` | `int` | `33554432` (32 MiB) | 编译缓存允许缓存的 UTF-8 源码总字节上限 |
-| `cache_max_bytes` | `int \| None` | `None` | Takumi 原生资源缓存上限（`None` 使用上游默认 64 MiB，`0` 表示不保留） |
+| `cache_max_bytes` | `int \| None` | `None` | 图片、字形等原生资源共享的缓存上限（`None` 使用上游默认 64 MiB，`0` 表示不保留） |
 | `font_cache_max_bytes` | `int \| None` | `None` | 动态 `cache_font()` 的 LRU 淘汰预算（`None` 不限制；已固定 `pin` 的字体不计入淘汰） |
+| `color_scheme` | `"light" \| "dark"` | `"light"` | CSS 媒体查询的配色偏好，见[深色 CSS](../guides/takumi.md#appearance) |
 | `default_lang` | `str \| None` | `None` | 文档默认语言标签（如 `"zh-CN"`） |
 | `html_options` | object | 见下方 | 传递给 Takumi 的 HTML 解析选项 |
 
@@ -96,9 +97,10 @@ Takumi 并非完整浏览器，编写模板时需注意以下限制：
 | --- | --- | --- |
 | JavaScript | ❌ 不支持 | 改用 [Playwright](playwright.md) |
 | Markdown 数学公式 | ❌ 不支持（抛出 `UnsupportedDocumentFeatureError`） | 改用 Playwright 或预渲染为静态 SVG |
-| `<link rel="stylesheet">` / `@import` / `@font-face` | ❌ 不支持 | 使用 `<style>` 内联（Jinja2 可用 `<style>{% include "style.css" %}</style>`）；字体通过 `provider_config.fonts` 注册 |
+| `<link rel="stylesheet">` / `@import` / `@font-face` | 通用 HTML 入口不支持，原生文档可显式加载 CSS 字体 | 使用 `<style>` 内联（Jinja2 可用 `<style>{% include "style.css" %}</style>`）；字体通过 `provider_config.fonts` 注册 |
 | 排版期自动请求网络图片 | ❌ 不支持 | 先用 `ResourceAccess.fetch_bytes()` 下载，再作为模板变量或 `PreparedAsset` 传入 |
-| 上游 `Document` / `RasterImage` / MathJax API | ❌ 未接入 | 使用插件提供的 `HtmlRenderer` 与 `TakumiCapability` |
+| 原生文档、位图、多格式编码 | ✅ 支持 | [通过 lease_api() 调用](../guides/takumi.md) |
+| 显式 TeX 公式 | ✅ 需安装 `[takumi-math]` | [本地 MathJax 示例](../guides/takumi.md#math) |
 
 ---
 
@@ -110,4 +112,4 @@ Takumi 并非完整浏览器，编写模板时需注意以下限制：
 - **macOS**：macOS 11+ (Apple Silicon) 与 macOS 10.12+ (Intel)
 - **Windows**：`x86_64` 与 `ARM64`
 
-如果在没有对应预编译包的平台上回退到源码编译，需要本机具备 Rust 1.91+、Python 开发头文件及 C/C++ 编译工具链。
+如果在没有对应预编译包的平台上回退到源码编译，需要本机具备 Rust 1.95+、Python 开发头文件及 C/C++ 编译工具链。

@@ -16,6 +16,7 @@
   - **Takumi**：基于 Rust 的进程内原生排版引擎，轻量快速，额外提供 SVG 输出、布局测量、动图编码与动态字体管理。
   - **Playwright**：支持远程 WebSocket / CDP 连接与本地启动，完整支持动态网页、选择器截图与 KaTeX 数学公式。
 - **独立的 Python 绘图通道**：无需启用任何 HTML 引擎，即可直接用 **Pillow** 或 **Skia** 编写同步绘图函数（支持按文件/模块组织与开发期热重载），或渲染声明式 `RasterScene`。
+- **内置 LLM 绘图工具（默认关闭）**：面向 AI 助手、Agent 与 MCP 宿主提供 `draw_card`、`draw_chart`、`draw_diagram`、`draw_canvas` 四个结构化绘图工具，附带严格 Schema 校验、安全预算、默认脱敏可观测性与 [AI Skill](skills/htmlrender-drawing-tools/SKILL.md)（详见 [LLM 内置绘图工具](docs/project/llm-drawing-tools.md)）。
 - **默认安全的资源边界**：本地文件读取采用显式路径白名单（含符号链接校验），远程资源拉取默认拦截私网地址并逐跳校验重定向。
 
 ---
@@ -83,6 +84,8 @@ async def render_card(renderer: HtmlRenderer) -> RenderedImage:
 | [Playwright](docs/configuration/playwright.md) | `[playwright]` | 复杂浏览器布局、JavaScript、网页/选择器截图、KaTeX 数学公式 | 需运行浏览器实例（生产环境推荐独立部署远程服务） |
 | [Pillow / Skia](docs/configuration/graphics.md) | `[pillow]` / `[skia]` | 使用 Python 函数直接绘制卡片、拼图、矢量图形或 `RasterScene` | 独立于 HTML 引擎，不解析 HTML / Markdown |
 
+使用 `[takumi-math]` 可在本地排版 TeX 公式，参见 [Takumi 文档、位图与公式](docs/guides/takumi.md)。
+
 其他可选依赖：`[filehost]`（远程浏览器本地大文件托管）、`[prometheus]`（Prometheus 指标）、`[sentry]`（Sentry 追踪）、`[all]`（安装全部可选组件）。
 
 ---
@@ -92,7 +95,7 @@ async def render_card(renderer: HtmlRenderer) -> RenderedImage:
 | 示例项目 | 实际渲染结果 |
 | --- | --- |
 | [Jinja2 模板渲染](examples/template_render) | [个人资料卡](examples/template_render/output/profile.png) · [纯文本](examples/template_render/output/text.png) |
-| [Takumi SVG 与字体接口](examples/takumi_capability) | [SVG 卡片](examples/takumi_capability/output/card.svg) |
+| [Takumi SVG 与字体接口](examples/takumi_capability) | [SVG 卡片](examples/takumi_capability/output/card.svg) · [本地公式](examples/takumi_capability/output/equation.png) |
 | [远程 Playwright 浏览器](examples/remote_browser) | [文档首页截图](examples/remote_browser/output/homepage.png) · [Markdown 表格](examples/remote_browser/output/markdown.png) |
 | [Pillow / Skia Python 绘图与热重载](examples/graphics_render) | [Pillow 卡片](examples/graphics_render/output/pillow-card.png) · [Skia 卡片](examples/graphics_render/output/skia-profile.png) · [全部 7 张图](examples/graphics_render#渲染结果) |
 | [自定义 Provider 扩展](examples/echo-provider) | [1 × 1 PNG 的放大预览](examples/echo-provider) |

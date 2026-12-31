@@ -9,7 +9,7 @@ icon: lucide/globe
 当你的业务需要 **JavaScript 执行、复杂浏览器 CSS、外部网页截图、选择器截图或 Markdown 数学公式（KaTeX）** 时，请选择 Playwright 后端。
 
 ```bash
-uv add "entari-plugin-htmlrender[playwright]>=0.2.0"
+uv add "entari-plugin-htmlrender[playwright]>=0.2.1"
 ```
 
 !!! tip "生产环境强烈推荐使用「远程模式」"

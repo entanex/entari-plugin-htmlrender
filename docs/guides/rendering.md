@@ -79,7 +79,17 @@ jpeg_options = RasterOptions(
 
 ## Markdown 使用说明
 
-### 夜间模式
+### 夜间模式 { #markdown-theme }
+
+从 0.2.1 开始，Markdown 可使用两套内置配色。以下两张 JPEG 使用相同的 Markdown 内容、800 像素逻辑宽度和默认的 2 倍缩放，由 Takumi 实际渲染。
+
+=== "浅色 · light"
+
+    ![浅色背景、引用和 Python 代码高亮](../assets/examples/theme-light.jpg)
+
+=== "夜间 · dark"
+
+    ![深色背景、引用和 Python 代码高亮](../assets/examples/theme-dark.jpg)
 
 内置 Markdown 模板默认使用浅色主题。在已有的插件配置中设置 `html.markdown_theme` 即可切换到深色主题。
 
@@ -91,7 +101,7 @@ plugins:
       markdown_theme: dark
 ```
 
-Takumi 和 Playwright 共用此设置。它会同时切换画布、正文、表格、引用和代码高亮的配色。设为 `light` 可恢复浅色主题。
+主题由插件配置决定，不随系统时间或文档网站的外观切换。Takumi 和 Playwright 共用此设置。它会同时切换画布、正文、表格、引用和代码高亮的配色。设为 `light` 可恢复浅色主题。
 
 `rasterize_markdown()` 和 `prepare_markdown()` 传入 `stylesheet` 时，自定义样式表会替换内置主题及代码高亮样式。此时请在自定义样式表中设置 `html, body` 的背景色，避免 JPEG 出现黑边。
 
@@ -117,7 +127,7 @@ Takumi 和 Playwright 共用此设置。它会同时切换画布、正文、表�
     含数学公式的 Markdown 在准备阶段会注入 KaTeX 初始化脚本并标记 `DocumentRequirement.JAVASCRIPT`：
 
     - **Playwright**：正常执行 KaTeX 完成公式排版（且只渲染解析器生成的 `.arithmatex[data-htmlrender-arithmatex]` 容器）。
-    - **Takumi**：因为不执行 JavaScript，会直接抛出 `UnsupportedDocumentFeatureError`。若必须使用 Takumi 展示公式，请提前把公式预渲染为静态 HTML 或 SVG。
+    - **Takumi**：因为不执行 JavaScript，会直接抛出 `UnsupportedDocumentFeatureError`。若只需要排版独立公式，可安装 `[takumi-math]` 并调用 [api.typeset_math()](takumi.md#math)。
 
 ## 进阶：将「内容准备」与「图片渲染」拆开
 

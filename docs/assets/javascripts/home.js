@@ -1000,11 +1000,11 @@
   var PIPE_INPUT_DATA = {
     markdown: {
       method: "prepare_markdown()",
-      file: "release_020.md · 输入源码",
+      file: "release_021.md · 输入源码",
       stage: "Markdown + Pygments",
       source:
-        "# v0.2.0 发布速览\n" +
-        "单次 `parse_html()` 切片复用，支持 GFM 表格与静态代码着色。\n\n" +
+        "# v0.2.1 发布速览\n" +
+        "设置 `html.markdown_theme` 为 dark，正文与代码同步切换到深色。\n\n" +
         "```python\n" +
         "await renderer.rasterize_prepared(ir)\n" +
         "```",
@@ -1072,7 +1072,7 @@
 
   var PIPE_FRAME_TITLES = {
     markdown: {
-      compact: "release_020.png · 840 × 560",
+      compact: "release_021.png · 840 × 560",
       wide: "release_board.png · 1920 × 720",
     },
     template: {
@@ -1482,7 +1482,7 @@
         readout: "RenderedImage · 1440 × 840 px · image/png",
         code: [
           "img = await renderer.rasterize_markdown(",
-          '    "# Release 0.2.0\\n\\n- **Takumi** 引擎",',
+          '    "# Release 0.2.1\\n\\n- **Takumi** 引擎",',
           "    raster=RasterOptions(width=720),",
           ")",
         ].join("\n"),
@@ -1799,6 +1799,9 @@
     if (!section) return;
 
     var providerBtns = Array.prototype.slice.call(section.querySelectorAll("[data-hr-cfg-provider]"));
+    var themeGroup = section.querySelector("[data-hr-theme-group]");
+    var themeBtns = section.querySelectorAll("[data-hr-cfg-theme]");
+    var markdownTheme = "light";
     var gfxBtns = Array.prototype.slice.call(section.querySelectorAll("[data-hr-cfg-gfx]"));
     var extraBtns = Array.prototype.slice.call(section.querySelectorAll("[data-hr-cfg-extra]"));
     var presetBtns = Array.prototype.slice.call(section.querySelectorAll("[data-hr-preset]"));
@@ -1856,9 +1859,9 @@
       if (extras.has("sentry")) pkgs.push("sentry");
 
       if (!pkgs.length) {
-        return 'uv add "entari-plugin-htmlrender>=0.2.0"';
+        return 'uv add "entari-plugin-htmlrender>=0.2.1"';
       }
-      return 'uv add "entari-plugin-htmlrender[' + pkgs.join(",") + ']>=0.2.0"';
+      return 'uv add "entari-plugin-htmlrender[' + pkgs.join(",") + ']>=0.2.1"';
     }
 
     function buildYamlConfig() {
@@ -1869,6 +1872,8 @@
       } else {
         lines.push("    provider: " + provider);
         lines.push("    startup: probe");
+        lines.push("    html:");
+        lines.push("      markdown_theme: " + markdownTheme);
         if (provider === "takumi") {
           lines.push("    provider_config:");
           lines.push('      font_families: ["Noto Sans SC"]');
@@ -1976,13 +1981,17 @@
           var rest = escapeHtml(m[3])
             .replace(/"[^"]*"/g, '<span class="hr-tok-str">$&</span>')
             .replace(/\$\{\{[^}]+\}\}/g, '<span class="hr-tok-val">$&</span>')
-            .replace(/\b(true|false|null|probe|off|takumi|playwright|filehost)\b/g, '<span class="hr-tok-val">$1</span>');
+            .replace(/\b(true|false|null|probe|off|takumi|playwright|filehost|light|dark)\b/g, '<span class="hr-tok-val">$1</span>');
           return indent + key + rest;
         })
         .join("\n");
     }
 
     function renderComposer() {
+      if (themeGroup) themeGroup.hidden = provider === "none";
+      themeBtns.forEach(function (btn) {
+        setActiveAttr(btn, btn.dataset.hrCfgTheme === markdownTheme);
+      });
       for (var i = 0; i < providerBtns.length; i++) {
         setActiveAttr(providerBtns[i], providerBtns[i].getAttribute("data-hr-cfg-provider") === provider);
       }
@@ -2019,6 +2028,14 @@
     providerBtns.forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         provider = btn.getAttribute("data-hr-cfg-provider") || "takumi";
+        renderComposer();
+        emitSonarFromEvent(btn, e, 0.7);
+      });
+    });
+
+    themeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        markdownTheme = btn.dataset.hrCfgTheme;
         renderComposer();
         emitSonarFromEvent(btn, e, 0.7);
       });

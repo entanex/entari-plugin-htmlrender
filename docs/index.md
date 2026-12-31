@@ -54,7 +54,7 @@ hide:
     <p class="hr-hero-sub">用进程内 Takumi 原生引擎直接排版 HTML、Markdown 与 Jinja2 模板；需要动态页面、数学公式或 Python 绘图时，按需切换 Playwright 与 Pillow / Skia。</p>
 
     <div class="hr-hero-bar">
-      <span class="hr-cmd"><code><span class="hr-cmd-prompt" aria-hidden="true">$ </span><span data-hr-cmd-text>uv add "entari-plugin-htmlrender[takumi]>=0.2.0"</span></code><button class="hr-cmd-copy" type="button" data-copied="false" aria-label="复制安装命令"><svg class="hr-icon hr-icon--copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><svg class="hr-icon hr-icon--check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hr-cmd-copy__label">复制</span></button></span>
+      <span class="hr-cmd"><code><span class="hr-cmd-prompt" aria-hidden="true">$ </span><span data-hr-cmd-text>uv add "entari-plugin-htmlrender[takumi]>=0.2.1"</span></code><button class="hr-cmd-copy" type="button" data-copied="false" aria-label="复制安装命令"><svg class="hr-icon hr-icon--copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><svg class="hr-icon hr-icon--check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hr-cmd-copy__label">复制</span></button></span>
 
       <a class="hr-btn-primary" href="start/quickstart/">快速开始</a>
 
@@ -75,7 +75,7 @@ hide:
             </div>
           </div>
           <div class="hr-fc-canvas hr-fc-md">
-            <div class="hr-md-title"># Release 0.2.0</div>
+            <div class="hr-md-title"># Release 0.2.1</div>
             <p class="hr-md-p">内置 GitHub 排版样式、GFM 表格与任务列表，代码块由 <span class="hr-md-mark">Pygments 静态着色</span> 直接输出高清图。</p>
             <div class="hr-md-code">
               <span><i>async def</i> <b>card</b>(r: HtmlRenderer):</span>
@@ -88,7 +88,7 @@ hide:
             </div>
             <pre class="hr-fc-source" aria-hidden="true"><code>from entari_plugin_htmlrender import RasterOptions
 image = await renderer.rasterize_markdown(
-  "# Release 0.2.0\n\nRendered via **Takumi**.",
+  "# Release 0.2.1\n\nRendered via **Takumi**.",
   raster=RasterOptions(width=720),
 )
 # image.media_type == "image/png"</code></pre>
@@ -158,7 +158,7 @@ image = await renderer.rasterize_template(
               <div class="hr-tk-header">
                 <span class="hr-tk-dot"></span>
                 <strong class="hr-tk-app-title">Entari · 渲染服务状态</strong>
-                <span class="hr-tk-badge">Rust In-Process · 0.4</span>
+                <span class="hr-tk-badge">takumi-py · 0.5.0</span>
               </div>
               <div class="hr-tk-body">
                 <div class="hr-tk-side">
@@ -315,11 +315,11 @@ image = await renderer.rasterize_template(
         <div class="hr-ir-inspector">
           <div class="hr-ir-source">
             <div class="hr-ir-source-bar">
-              <span class="hr-ir-source-file" data-hr-ir-file>release_020.md · 输入源码</span>
+              <span class="hr-ir-source-file" data-hr-ir-file>release_021.md · 输入源码</span>
               <span class="hr-ir-source-tag" data-hr-ir-stage>Markdown + Pygments</span>
             </div>
-            <pre class="hr-ir-source-pre"><code data-hr-ir-source># v0.2.0 发布速览
-单次 `parse_html()` 切片复用，支持 GFM 表格与静态代码着色。
+            <pre class="hr-ir-source-pre"><code data-hr-ir-source># v0.2.1 发布速览
+设置 `html.markdown_theme` 为 dark，正文与代码同步切换到深色。
 
 ```python
 await renderer.rasterize_prepared(ir)
@@ -368,8 +368,8 @@ await renderer.rasterize_prepared(ir)
               <div class="hr-exec-frame-body">
                 <div class="hr-exec-card" data-exec-card="markdown">
                   <div class="hr-ec-col">
-                    <div class="hr-ec-h"># v0.2.0 发布速览</div>
-                    <p class="hr-ec-p">单次 <code>parse_html()</code> 切片复用，支持 GFM 表格与静态代码着色。</p>
+                    <div class="hr-ec-h"># v0.2.1 发布速览</div>
+                    <p class="hr-ec-p">设置 <code>html.markdown_theme</code> 为 dark，正文与代码同步切换到深色。</p>
                     <div class="hr-ec-badges"><span>✓ GFM Table</span><span>✓ Pygments</span></div>
                   </div>
                   <div class="hr-ec-col">
@@ -487,7 +487,7 @@ await renderer.rasterize_prepared(ir)
             <div class="hr-rm-view" data-hr-rm-view="markdown">
               <div class="hr-rm-card hr-rm-md">
                 <div class="hr-rm-card-head">
-                  <strong>Release v0.2.4 · 渲染管线基准</strong>
+                  <strong>渲染耗时 · 示例数据</strong>
                   <span class="hr-rm-pill">GFM + Pygments</span>
                 </div>
                 <div class="hr-rm-syn">
@@ -1191,6 +1191,17 @@ finally:
             </button>
           </div>
         </div>
+        <div class="hr-cfg-group" data-hr-theme-group>
+          <div class="hr-cfg-label" id="hr-cfg-theme-label">Markdown 主题 · <code>html.markdown_theme</code></div>
+          <div class="hr-cfg-options" role="group" aria-labelledby="hr-cfg-theme-label">
+            <button type="button" class="hr-cfg-option is-active" data-hr-cfg-theme="light" aria-pressed="true">
+              <span class="hr-cfg-option__title"><strong>浅色</strong> <code>light</code></span>
+            </button>
+            <button type="button" class="hr-cfg-option" data-hr-cfg-theme="dark" aria-pressed="false">
+              <span class="hr-cfg-option__title"><strong>夜间</strong> <code>dark</code></span>
+            </button>
+          </div>
+        </div>
         <div class="hr-cfg-group">
           <div class="hr-cfg-label" id="hr-cfg-gfx-label">Python 绘图通道 · <code>graphics</code></div>
           <div class="hr-cfg-options" role="group" aria-labelledby="hr-cfg-gfx-label">
@@ -1224,7 +1235,7 @@ finally:
       </div>
       <div class="hr-composer-output" data-spot-card>
         <div class="hr-composer-cmd-bar">
-          <code><span class="hr-cmd-prompt">$ </span><span data-hr-composed-uv>uv add "entari-plugin-htmlrender[takumi,pillow]>=0.2.0"</span></code>
+          <code><span class="hr-cmd-prompt">$ </span><span data-hr-composed-uv>uv add "entari-plugin-htmlrender[takumi,pillow]>=0.2.1"</span></code>
           <button type="button" class="hr-cmd-copy" data-hr-copy-target="uv" data-copied="false"><span class="hr-cmd-copy__label">复制命令</span></button>
         </div>
         <div class="hr-composer-yaml-head">
@@ -1235,6 +1246,8 @@ finally:
   htmlrender:
     provider: takumi
     startup: probe
+    html:
+      markdown_theme: light
     provider_config:
       font_families: ["Noto Sans SC"]
     graphics:
@@ -1266,7 +1279,7 @@ finally:
       </div>
       <div class="hr-cta-actions">
         <a class="hr-cta-primary" href="start/quickstart/">阅读快速开始 →</a>
-        <a class="hr-cta-secondary" href="start/migration-v0.2/">0.1 → 0.2 迁移指南</a>
+        <a class="hr-cta-secondary" href="guides/examples/">查看示例与原图</a>
         <a class="hr-cta-secondary" href="reference/api/">公开 API 速查</a>
       </div>
     </div>
@@ -1277,7 +1290,7 @@ finally:
     <div class="hr-footer-identity">
       <div class="hr-footer-brand"><span class="hr-footer-logo" aria-hidden="true"></span><strong>entari-plugin-htmlrender</strong></div>
       <p class="hr-footer-tagline">面向 Entari 生态的可插拔图片渲染基础设施：统一内容准备、原生与浏览器双引擎、独立 Python 绘图与默认零信任资源沙箱。</p>
-      <div class="hr-footer-status"><span class="hr-status-dot" aria-hidden="true"></span><span>v0.2.0 · Python 3.11–3.14 · MIT License</span></div>
+      <div class="hr-footer-status"><span class="hr-status-dot" aria-hidden="true"></span><span>v0.2.1 · Python 3.11–3.14 · MIT License</span></div>
     </div>
     <div class="hr-footer-cols">
       <div class="hr-footer-col">
@@ -1292,6 +1305,7 @@ finally:
       <div class="hr-footer-col">
         <h3>使用指南</h3>
         <ul>
+          <li><a href="guides/examples/">示例与渲染结果</a></li>
           <li><a href="guides/rendering/">HTML 与 Markdown</a></li>
           <li><a href="guides/templates-and-resources/">Jinja2 与资源</a></li>
           <li><a href="guides/python-drawing/">Python 绘图</a></li>
