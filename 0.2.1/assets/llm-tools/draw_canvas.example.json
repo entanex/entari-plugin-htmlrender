@@ -1,0 +1,35 @@
+{
+  "width": 720,
+  "height": 280,
+  "background": "#101827",
+  "elements": [
+    {
+      "kind": "rect",
+      "x": 40,
+      "y": 40,
+      "width": 640,
+      "height": 200,
+      "radius": 20,
+      "fill": "#1E293B"
+    },
+    {
+      "kind": "ellipse",
+      "x": 84,
+      "y": 116,
+      "width": 48,
+      "height": 48,
+      "fill": "#2DD4BF"
+    },
+    {
+      "kind": "text",
+      "x": 164,
+      "y": 108,
+      "width": 440,
+      "height": 64,
+      "text": "服务运行正常",
+      "size": 42,
+      "bold": true,
+      "color": "#F8FAFC"
+    }
+  ]
+}
