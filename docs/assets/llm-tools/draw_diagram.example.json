@@ -1,0 +1,31 @@
+{
+  "title": "选择渲染后端",
+  "direction": "TB",
+  "nodes": [
+    {
+      "id": "js",
+      "label": "需要执行页面脚本吗？",
+      "shape": "decision"
+    },
+    {
+      "id": "browser",
+      "label": "Playwright"
+    },
+    {
+      "id": "static",
+      "label": "Takumi"
+    }
+  ],
+  "edges": [
+    {
+      "from": "js",
+      "to": "browser",
+      "label": "是"
+    },
+    {
+      "from": "js",
+      "to": "static",
+      "label": "否"
+    }
+  ]
+}

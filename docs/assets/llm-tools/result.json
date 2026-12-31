@@ -1,0 +1,29 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "asset_id", "mime_type", "width", "height", "alt"],
+      "properties": {
+        "ok": {"const": true},
+        "asset_id": {"type": "string", "pattern": "^asset_[A-Za-z0-9_-]{1,64}$", "maxLength": 70},
+        "mime_type": {"const": "image/png"},
+        "width": {"type": "integer", "minimum": 1, "maximum": 2048},
+        "height": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "alt": {"type": "string", "minLength": 1, "maxLength": 256}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "code", "path", "message", "retryable"],
+      "properties": {
+        "ok": {"const": false},
+        "code": {"enum": ["invalid_arguments", "layout_overflow", "budget_exceeded", "asset_unavailable", "tool_unavailable", "render_failed"]},
+        "path": {"type": "string", "maxLength": 160},
+        "message": {"type": "string", "minLength": 1, "maxLength": 240},
+        "retryable": {"type": "boolean"}
+      }
+    }
+  ]
+}

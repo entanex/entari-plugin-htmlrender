@@ -30,6 +30,8 @@ from entari_plugin_htmlrender.rendering.capabilities import CapabilityCatalog
 from entari_plugin_htmlrender.rendering.models import RenderOperation
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from entari_plugin_htmlrender.config import GraphicsSettings
     from entari_plugin_htmlrender.graphics.drawings import (
         DrawingRegistryFactory,
@@ -37,6 +39,7 @@ if TYPE_CHECKING:
     )
     from entari_plugin_htmlrender.graphics.models import GraphicsBackendName
     from entari_plugin_htmlrender.graphics.ports import GraphicsRenderer
+    from entari_plugin_htmlrender.graphics.primitives import VectorSceneBackend
     from entari_plugin_htmlrender.rendering.admission import OperationAdmissionGate
     from entari_plugin_htmlrender.rendering.artifacts import RenderedImage
     from entari_plugin_htmlrender.rendering.ports import OperationObserver
@@ -94,6 +97,7 @@ class GraphicsComposition:
     primary: GraphicsRenderer
     capabilities: CapabilityCatalog
     drawings: DrawingService
+    vector_backends: Mapping[GraphicsBackendName, VectorSceneBackend]
 
 
 def _missing_module_reason(module: str, extra: str) -> str | None:
@@ -187,6 +191,7 @@ def build_graphics_composition(
     observer: OperationObserver,
     operation_admission: OperationAdmissionGate,
     drawing_registry_factory: DrawingRegistryFactory | None = None,
+    extra_backends: tuple[GraphicsBackendName, ...] = (),
 ) -> GraphicsComposition:
     """Compose independent configured backends behind one runtime gate."""
     selected = settings.backends
@@ -195,10 +200,14 @@ def build_graphics_composition(
     enabled: dict[GraphicsBackendName, None] = dict.fromkeys(selected)
     for drawing in settings.drawings.values():
         enabled[drawing.backend] = None
+    for backend in extra_backends:
+        enabled[backend] = None
     selected = tuple(enabled)
     primary_backend = settings.backend
-    if primary_backend is None and selected:
-        primary_backend = selected[0]
+    if primary_backend is None and settings.backends:
+        primary_backend = settings.backends[0]
+    elif primary_backend is None and settings.drawings:
+        primary_backend = next(iter(settings.drawings.values())).backend
 
     built: dict[GraphicsBackendName, tuple[GraphicsRenderer, bool]] = {}
     catalog = CapabilityCatalog()
@@ -253,7 +262,17 @@ def build_graphics_composition(
         operation_admission=operation_admission,
         max_pixels=settings.max_pixels,
     )
-    return GraphicsComposition(primary=primary, capabilities=catalog, drawings=drawings)
+    vector_backends: dict[GraphicsBackendName, VectorSceneBackend] = {
+        backend: cast("VectorSceneBackend", renderer)
+        for backend, (renderer, available) in built.items()
+        if available
+    }
+    return GraphicsComposition(
+        primary=primary,
+        capabilities=catalog,
+        drawings=drawings,
+        vector_backends=vector_backends,
+    )
 
 
 __all__ = ["GraphicsComposition", "build_graphics_composition"]

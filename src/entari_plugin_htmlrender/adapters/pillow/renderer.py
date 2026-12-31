@@ -8,7 +8,11 @@ from typing import TYPE_CHECKING, final
 
 from PIL import Image, ImageDraw
 
-from entari_plugin_htmlrender.graphics.errors import DrawingBackendExecutionError
+from entari_plugin_htmlrender.graphics.drawing_models import DrawingCanvas
+from entari_plugin_htmlrender.graphics.errors import (
+    DrawingBackendExecutionError,
+    RasterBackendExecutionError,
+)
 from entari_plugin_htmlrender.graphics.execution import (
     draw_with_backend,
     rasterize_with_backend,
@@ -16,20 +20,24 @@ from entari_plugin_htmlrender.graphics.execution import (
 )
 from entari_plugin_htmlrender.graphics.models import (
     DEFAULT_RASTER_ENCODE_OPTIONS,
+    GraphicsBackendName,
     RasterEncodeOptions,
 )
 from entari_plugin_htmlrender.rendering.artifacts import RenderedImage
 from entari_plugin_htmlrender.rendering.models import RenderOperation
+from entari_plugin_htmlrender.rendering.observers import observe_operation
+
+from .vector import PillowTextMeasurer, draw_vector_scene_pillow
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from entari_plugin_htmlrender.graphics.drawing_models import (
-        DrawingCanvas,
         DrawingFunction,
     )
     from entari_plugin_htmlrender.graphics.execution import RasterWorkBudget
     from entari_plugin_htmlrender.graphics.models import RasterScene
+    from entari_plugin_htmlrender.graphics.primitives import TextMeasurer, VectorScene
     from entari_plugin_htmlrender.rendering.admission import OperationAdmissionGate
     from entari_plugin_htmlrender.rendering.ports import OperationObserver
     from entari_plugin_htmlrender.resources.ports import WorkerExecutor
@@ -136,6 +144,48 @@ class PillowRasterSceneRenderer:
         self._observer = observer
         self._operation_admission = operation_admission
         self._budget = budget
+        self._text_measurer = PillowTextMeasurer()
+
+    @property
+    def backend_name(self) -> GraphicsBackendName:
+        return "pillow"
+
+    @property
+    def text_measurer(self) -> TextMeasurer:
+        return self._text_measurer
+
+    async def render_vector_scene(
+        self,
+        scene: VectorScene,
+        *,
+        output: RasterEncodeOptions = DEFAULT_RASTER_ENCODE_OPTIONS,
+    ) -> RenderedImage:
+        async with self._operation_admission.operation(
+            RenderOperation.DRAWING_TO_IMAGE.value
+        ):
+            canvas = DrawingCanvas(scene.width, scene.height, scene.background)
+            async with self._budget.reserve_drawing(canvas):
+                with observe_operation(
+                    self._observer,
+                    "graphics.pillow.vector",
+                    {
+                        "render.backend": "pillow",
+                        "render.format": output.format,
+                    },
+                ):
+                    try:
+                        return await self._worker.run_sync(
+                            draw_vector_scene_pillow,
+                            scene,
+                            output,
+                            encode_fn=_encode,
+                        )
+                    except Exception as error:
+                        raise RasterBackendExecutionError(
+                            "pillow",
+                            "native vector rendering failed",
+                            source=error,
+                        ) from error
 
     async def rasterize(
         self,

@@ -26,6 +26,7 @@ from entari_plugin_htmlrender.rendering.contracts import (
     TemplateRenderer,
 )
 from entari_plugin_htmlrender.resources import ResourceAccess
+from entari_plugin_htmlrender.tools.contracts import DrawingToolSet
 
 from .service import HtmlRenderService, _ServiceState
 
@@ -160,6 +161,8 @@ class _ContractProvider(Provider[Any]):
             return component.graphics
         if self.contract is DrawingRenderer:
             return component.drawings
+        if self.contract is DrawingToolSet:
+            return component.tools
         raise RuntimeError(f"Unsupported HTMLRender contract: {self.contract!r}")
 
     def __repr__(self) -> str:
@@ -176,6 +179,7 @@ class HtmlRenderContractProviderFactory(ProviderFactory):
         ResourceAccess,
         GraphicsRenderer,
         DrawingRenderer,
+        DrawingToolSet,
     )
 
     def validate(self, param: Param) -> Provider[Any] | None:

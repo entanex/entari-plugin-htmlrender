@@ -1,0 +1,28 @@
+{
+  "title": "周末读书会",
+  "subtitle": "周六 14:00 · 一楼阅览室",
+  "blocks": [
+    {
+      "kind": "metrics",
+      "items": [
+        {
+          "label": "已报名",
+          "value": "18 人"
+        },
+        {
+          "label": "剩余名额",
+          "value": "6 人",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "kind": "list",
+      "items": [
+        "自带一本想交换的书",
+        "准备三分钟分享"
+      ]
+    }
+  ],
+  "theme": "light"
+}

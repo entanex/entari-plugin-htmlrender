@@ -21,6 +21,10 @@ from entari_plugin_htmlrender.resources.headers import (
     validate_request_header_name,
     validate_request_header_value,
 )
+from entari_plugin_htmlrender.tools.contracts import (
+    ALL_BUILTIN_TOOL_NAMES,
+    ToolName,
+)
 
 
 class RuntimeStartupPolicy(StrEnum):
@@ -162,6 +166,7 @@ class ObservabilitySettings(_StrictRenderModel):
 
     sentry: bool = Field(default=False)
     prometheus: bool = Field(default=False)
+    redact_sensitive_data: bool = Field(default=True)
 
 
 class PythonDrawingSettings(_StrictRenderModel):
@@ -268,6 +273,36 @@ class ResourceSettings(_StrictRenderModel):
     filehost: FilehostSettings = Field(default_factory=FilehostSettings)
 
 
+class DrawingToolsSettings(_StrictRenderModel):
+    """Policy and resource limits for built-in LLM drawing tools."""
+
+    enabled: bool = Field(default=False)
+    allowed_tools: tuple[ToolName, ...] = ALL_BUILTIN_TOOL_NAMES
+    backend: GraphicsBackendName | None = None
+    allow_input_images: bool = Field(default=True)
+    max_argument_bytes: int = Field(default=32 * 1024, gt=0)
+    max_text_chars: int = Field(default=4096, gt=0)
+    max_output_pixels: int = Field(default=4_194_304, gt=0)
+    max_output_bytes: int = Field(default=8 * 1024 * 1024, gt=0)
+    max_output_width: int = Field(default=2048, gt=0, le=2048)
+    max_output_height: int = Field(default=4096, gt=0, le=4096)
+    max_elements: int = Field(default=128, gt=0, le=128)
+    max_expanded_commands: int = Field(default=4096, gt=0)
+    max_input_attachments: int = Field(default=4, ge=0, le=16)
+    max_input_attachment_bytes: int = Field(default=8 * 1024 * 1024, gt=0)
+    max_input_attachment_pixels: int = Field(default=8_000_000, gt=0)
+    timeout_seconds: float = Field(default=10.0, gt=0.0)
+    max_calls_per_turn: int = Field(default=3, gt=0)
+    max_concurrency_per_session: int = Field(default=1, gt=0)
+
+    @field_validator("allowed_tools")
+    @classmethod
+    def _unique_tools(cls, value: tuple[ToolName, ...]) -> tuple[ToolName, ...]:
+        if len(set(value)) != len(value):
+            raise ValueError("tools.allowed_tools must not contain duplicates")
+        return value
+
+
 class HtmlRenderConfig(_StrictRenderModel):
     """Complete configuration accepted by the Entari plugin."""
 
@@ -276,6 +311,7 @@ class HtmlRenderConfig(_StrictRenderModel):
     provider_config: dict[str, object] = Field(default_factory=dict)
     html: HtmlRenderSettings = Field(default_factory=HtmlRenderSettings)
     graphics: GraphicsSettings = Field(default_factory=GraphicsSettings)
+    tools: DrawingToolsSettings = Field(default_factory=DrawingToolsSettings)
     resources: ResourceSettings = Field(default_factory=ResourceSettings)
     observability: ObservabilitySettings = Field(default_factory=ObservabilitySettings)
 
@@ -299,6 +335,7 @@ class HtmlRenderConfig(_StrictRenderModel):
 
 __all__ = [
     "CacheSettings",
+    "DrawingToolsSettings",
     "FilehostSettings",
     "GraphicsSettings",
     "HtmlRenderConfig",
