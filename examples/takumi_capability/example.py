@@ -9,7 +9,8 @@ if TYPE_CHECKING:
     from entari_plugin_htmlrender.capabilities import TakumiCapability
 
 CARD_STYLE = """
-body { margin: 0; background: #111827; color: #f9fafb; font-family: sans-serif; }
+html, body { margin: 0; height: 100%; background: #111827; }
+body { display: flex; flex-direction: column; justify-content: center; color: #f9fafb; }
 .card { margin: 24px; padding: 28px; border: 2px solid #8b5cf6; }
 .title { font-size: 32px; font-weight: 700; }
 .subtitle { margin-top: 12px; color: #c4b5fd; font-size: 18px; }
@@ -18,10 +19,10 @@ body { margin: 0; background: #111827; color: #f9fafb; font-family: sans-serif; 
 
 async def render_takumi_card(takumi: TakumiCapability, title: str) -> str:
     html = (
-        '<div class="card">'
+        '<html><body><div class="card">'
         f'<div class="title">{escape(title)}</div>'
         '<div class="subtitle">Rendered through a managed capability lease</div>'
-        "</div>"
+        "</div></body></html>"
     )
     async with takumi.lease_session() as session:
         return await session.render_svg_html(
