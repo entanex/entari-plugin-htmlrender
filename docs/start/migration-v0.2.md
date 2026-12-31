@@ -99,7 +99,7 @@ Pillow 与 Skia 不再归属于 HTML Provider，而是独立的 `graphics` 配�
 
 ### 7. Takumi 0.4 接口调整
 
-- 依赖升级为 `takumi-py>=0.4.0`。
+- 依赖升级为 `takumi-py>=0.5.0`。
 - 字体子集配置中，`subset_of` 已弃用，请改用相同的 `name` 配合 `unicode_range` 区间区分不同字集。
 - `lease_api()` 新增编译缓存、布局测量、动图编码（WebP/APNG 最高 90 FPS，GIF 最高 50 FPS）与动态字体缓存接口，并新增 `cache_max_bytes` 和 `font_cache_max_bytes` 配置项。
 

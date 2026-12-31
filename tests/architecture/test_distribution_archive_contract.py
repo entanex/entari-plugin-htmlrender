@@ -64,7 +64,7 @@ def test_distribution_archive_guard_allows_release_metadata() -> None:
     )
 
 
-def _release_metadata(takumi_specifier: str = ">=0.4.0") -> Message:
+def _release_metadata(takumi_specifier: str = ">=0.5.0") -> Message:
     metadata = Message()
     metadata["Name"] = "entari-plugin-htmlrender"
     metadata["Version"] = "0.2.0"
@@ -93,8 +93,8 @@ def test_distribution_metadata_accepts_independent_backends() -> None:
 @pytest.mark.parametrize(
     "takumi_specifier",
     [
-        "==0.4.0",
-        ">=0.4.0,<1.0.0",
+        "==0.5.0",
+        ">=0.5.0,<1.0.0",
     ],
 )
 def test_distribution_metadata_requires_the_takumi_minimum_without_an_upper_bound(
@@ -102,7 +102,7 @@ def test_distribution_metadata_requires_the_takumi_minimum_without_an_upper_boun
 ) -> None:
     with pytest.raises(
         DistributionVerificationError,
-        match=r"takumi-py>=0\.4\.0",
+        match=r"takumi-py>=0\.5\.0",
     ):
         _validate_metadata(
             _release_metadata(takumi_specifier=takumi_specifier),

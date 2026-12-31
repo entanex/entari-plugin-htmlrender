@@ -6,7 +6,7 @@ icon: lucide/cpu
 
 # Takumi 配置与字体
 
-**Takumi** 是基于 Rust (`takumi-py>=0.4.0`) 的进程内原生渲染引擎，不需要安装任何浏览器即可将静态 HTML、Markdown、纯文本与 Jinja2 模板渲染为图片。
+**Takumi** 是基于 Rust (`takumi-py>=0.5.0`) 的进程内原生渲染引擎，不需要安装任何浏览器即可将静态 HTML、Markdown、纯文本与 Jinja2 模板渲染为图片。
 
 ```bash
 uv add "entari-plugin-htmlrender[takumi]>=0.2.0"
@@ -104,7 +104,7 @@ Takumi 并非完整浏览器，编写模板时需注意以下限制：
 
 ## 平台要求 { #platform-requirements }
 
-`takumi-py>=0.4.0` 为 CPython 3.11+ 提供 ABI3 预编译 wheel，主流平台安装时**不需要** Rust 工具链：
+`takumi-py>=0.5.0` 为 CPython 3.11+ 提供 ABI3 预编译 wheel，主流平台安装时**不需要** Rust 工具链：
 
 - **Linux**：`manylinux2014`（glibc 2.17+）与 `musllinux` 1.2+，支持 `x86_64` 与 `aarch64`
 - **macOS**：macOS 11+ (Apple Silicon) 与 macOS 10.12+ (Intel)

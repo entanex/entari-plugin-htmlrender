@@ -196,10 +196,9 @@ def test_availability_maps_backend_result(mocker: MockerFixture) -> None:
 @pytest.mark.parametrize(
     ("located", "installed_version", "available", "reason"),
     [
-        (False, "0.4.0", False, "not installed"),
-        (True, "0.3.0", False, "Unsupported"),
-        (True, "0.4.0rc1", False, "Unsupported"),
-        (True, "0.4.0", True, None),
+        (False, "0.5.0", False, "not installed"),
+        (True, "0.4.0", False, "Unsupported"),
+        (True, "0.5.0rc1", False, "Unsupported"),
         (True, "0.5.0", True, None),
         (True, "1.0.0", True, None),
         (True, "unknown", False, "Invalid"),

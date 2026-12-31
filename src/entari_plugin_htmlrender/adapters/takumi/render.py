@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from .config import TakumiConfig
     from .runtime import TakumiRuntimeState
 
-_MINIMUM_TAKUMI_VERSION = Version("0.4.0")
+_MINIMUM_TAKUMI_VERSION = Version("0.5.0")
 OBSERVATION_ATTRIBUTES: dict[str, str] = {"render.backend": TAKUMI_PROVIDER_ID}
 
 

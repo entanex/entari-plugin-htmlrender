@@ -522,8 +522,8 @@ requires-dist = [
     { name = "sentry-sdk", marker = "extra == 'sentry'", specifier = ">=2.0.0" },
     { name = "skia-python", marker = "extra == 'all'", specifier = ">=144.0.post2" },
     { name = "skia-python", marker = "extra == 'skia'", specifier = ">=144.0.post2" },
-    { name = "takumi-py", marker = "extra == 'all'", specifier = ">=0.4.0" },
-    { name = "takumi-py", marker = "extra == 'takumi'", specifier = ">=0.4.0" },
+    { name = "takumi-py", marker = "extra == 'all'", specifier = ">=0.5.0" },
+    { name = "takumi-py", marker = "extra == 'takumi'", specifier = ">=0.5.0" },
     { name = "typing-extensions", specifier = ">=4.15.0" },
 ]
 provides-extras = ["filehost", "sentry", "prometheus", "takumi", "playwright", "all", "pillow", "skia"]
@@ -2165,22 +2165,23 @@ wheels = [
 
 [[package]]
 name = "takumi-py"
-version = "0.4.0"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jinja2" },
     { name = "msgspec" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/55/ac/0531313f71d92e34797542f48fa3a50d9fc5b358a68cf11e7dbc346e4130/takumi_py-0.4.0.tar.gz", hash = "sha256:c67165751d3f6eaa6519235bf52b4b82d45d53f6c24d9c713c21537833eef797", size = 7957362, upload-time = "2026-11-07T12:00:29.98Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/08/7e/e7f8d3c805cb3506bf8390acf44cf705480d01ad8471795f561d5c31b7ec/takumi_py-0.5.0.tar.gz", hash = "sha256:f2c47ee14fa3f9c5d4595c1e5218a997edacaf9974b85862c1c8393d63350293", size = 15620990, upload-time = "2026-12-23T05:53:18.73Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/21/9d0843b031125c50ffacc96f173b115c6b5fd079aed28500982b105acde4/takumi_py-0.4.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:ed0045f8237cd2c92718c9c278d521fe6aa3621a3a0017b053eefe3c36c22c7a", size = 5352009, upload-time = "2026-11-07T12:00:15.512Z" },
-    { url = "https://files.pythonhosted.org/packages/a9/5d/dd6e5e2b95cda3b087baf57404b74fb5d135918aaaf921b3cce9dd516e82/takumi_py-0.4.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:d4628ae13433e7aa8dd0bad03b5c43b0d28961c009fa77bbaf116dbf62fab461", size = 5120711, upload-time = "2026-11-07T12:00:17.969Z" },
-    { url = "https://files.pythonhosted.org/packages/6c/c5/5d512093ef0467b51846feab84fc578018594df4a6b01ea998dc01cf8c4e/takumi_py-0.4.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:f8e2ae4871d8af1a2260b50448dff59454f99c443efa690582e5356bf03654b7", size = 5554177, upload-time = "2026-11-07T12:00:19.831Z" },
-    { url = "https://files.pythonhosted.org/packages/9d/3c/168382dd8f3a2ec7c750f5698be594dbeb84b2b9162689bebec51737e846/takumi_py-0.4.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:8bef71f4755a067e3934bc051ef1f75937d2d8f69cb983011a25d97a58f4c6ce", size = 5656050, upload-time = "2026-11-07T12:00:21.703Z" },
-    { url = "https://files.pythonhosted.org/packages/b1/53/57f8a4f6d822baea865c5a5aad04b435e0592511a72083d24d028c7569b5/takumi_py-0.4.0-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:e912cdd71f2f89a3099a6173ba87f9956787d5e431c95163ed1aaed3195d54a3", size = 5735930, upload-time = "2026-11-07T12:00:23.328Z" },
-    { url = "https://files.pythonhosted.org/packages/e6/40/3c63d105c8f58da63c217b8346bc85cc15762d8413c0953bbb0055588cfd/takumi_py-0.4.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:7cc68c738c969fca9bdc6d0b1e8d98800e5854f246912153c0006e4aacbc20b6", size = 6019739, upload-time = "2026-11-07T12:00:25.159Z" },
-    { url = "https://files.pythonhosted.org/packages/59/14/70f5361e4d3d8d4df03b2ac6f8993294155363d43cd29f772bc44f954b52/takumi_py-0.4.0-cp311-abi3-win_amd64.whl", hash = "sha256:0f73d5763b3875c836379f984296583220dfbcc74e67e82a6d8e4f8b3f0e82a5", size = 4982009, upload-time = "2026-11-07T12:00:26.774Z" },
-    { url = "https://files.pythonhosted.org/packages/00/cc/333a029bcea89de3878caf64c05c7dd793c77fa5180fa742745b14b0534a/takumi_py-0.4.0-cp311-abi3-win_arm64.whl", hash = "sha256:ff463e927b592fb397f9e0886f719f22924857c7c48edfc9b9fcd27f4390b5ef", size = 4619239, upload-time = "2026-11-07T12:00:28.343Z" },
+    { url = "https://files.pythonhosted.org/packages/db/56/ded22b417e95b5bffc0852879fad2a260699ef3ab98063ac65504a48baa9/takumi_py-0.5.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:4bd816193e6a76f149bcb56101f6e529040cb7c9da75145d3200380705ad64f7", size = 9735833, upload-time = "2026-12-23T05:52:56.67Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/25/c293bdb2ff7e25d6306b5975818a1170b3d7c882ad80c2115dba8e04bad1/takumi_py-0.5.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:98a291737b55e3f13a14f7957a88e5381373625b35aae6cb159dd5155c44ebb9", size = 9472434, upload-time = "2026-12-23T05:52:59.507Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/25/b3f2f4df0d4e40860497f17db9285c8999bb812e6c0cd4c347c820200df3/takumi_py-0.5.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:e40813faae0264c13795dc456b43dc974aec650972b8cb2773fb2b73ba9e7d0b", size = 9898864, upload-time = "2026-12-23T05:53:02.029Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/e9/8f0f6ad6d3f2d33423aa0824a1acad06846bba58c51025a609b36ff6f00e/takumi_py-0.5.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7497ba9541642575b68a48c4f9cc3a8fc6230f8473de688f5c1fc864eccbfe1d", size = 10030828, upload-time = "2026-12-23T05:53:04.801Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/ed/d6d2650287b6eb37b846bad19bf8ca5f77be4337e9b48f14b848917eab62/takumi_py-0.5.0-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:7bee85dc97ef9398bcefd03bb761f9d08a1d2269b6f1aa20ef0f50de36bea707", size = 10079149, upload-time = "2026-12-23T05:53:07.491Z" },
+    { url = "https://files.pythonhosted.org/packages/20/9f/8ffd0d387241f1551aeff8974781e2991c9d4a2ba531a65c6b5eb04d51ed/takumi_py-0.5.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:15566700fe26f2c8ec90c9a969336aa9921909ea3c741290c576d949833abcbe", size = 10368081, upload-time = "2026-12-23T05:53:10.318Z" },
+    { url = "https://files.pythonhosted.org/packages/54/c0/e9f28a68c5c234d92fcf2f693e4ca47cce8565b8fd3fe42d3c0115ffe225/takumi_py-0.5.0-cp311-abi3-win_amd64.whl", hash = "sha256:d69062caa205a651d1873df27e89c08db1818de1aa8ce87c536076dc00e82129", size = 9369669, upload-time = "2026-12-23T05:53:12.877Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/9b/ca42fa658411733e3f160adbbdde5732fc3ed3b4ff2a745b418ebf39055b/takumi_py-0.5.0-cp311-abi3-win_arm64.whl", hash = "sha256:a548118135eb71cf400884d20caf0043ec7dfc633b536298aefc151a82c45adb", size = 8957326, upload-time = "2026-12-23T05:53:15.789Z" },
 ]
 
 [[package]]
