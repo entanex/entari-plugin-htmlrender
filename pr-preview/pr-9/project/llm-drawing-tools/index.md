@@ -46,7 +46,6 @@ plugins:
 ```python
 from entari_plugin_htmlrender.tools import DrawingToolSet, SimpleToolContext
 
-
 async def run_drawing_tool(
     tools: DrawingToolSet,
     *,
@@ -74,7 +73,6 @@ async def run_drawing_tool(
 from entari_plugin_htmlrender.entari.tools import export_openai_tools
 from entari_plugin_htmlrender.tools import DrawingToolSet, SimpleToolContext
 
-
 def build_openai_tools(
     tools: DrawingToolSet,
     context: SimpleToolContext,
@@ -85,7 +83,6 @@ def build_openai_tools(
 ```python
 from entari_plugin_htmlrender.entari.tools import export_mcp_tools
 from entari_plugin_htmlrender.tools import DrawingToolSet, SimpleToolContext
-
 
 def build_mcp_tools(
     tools: DrawingToolSet,
