@@ -5,7 +5,7 @@ from collections.abc import (  # noqa: TC003 -- runtime public annotations
     Sequence,
 )
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, final, runtime_checkable
+from typing import TYPE_CHECKING, Literal, Protocol, final, runtime_checkable
 
 from entari_plugin_htmlrender.resources.config import ResourceMaterializationPolicy
 from entari_plugin_htmlrender.resources.models import (
@@ -94,7 +94,9 @@ class DefaultHtmlPreparer:
         resources: PreparationResourceAccess,
         templates: TemplateCompiler,
         worker: WorkerExecutor,
+        markdown_theme: Literal["light", "dark"] = "light",
     ) -> None:
+        self._markdown_theme = markdown_theme
         self._resources = resources
         self._templates = templates
         self._worker = worker
@@ -183,16 +185,20 @@ class DefaultHtmlPreparer:
                 f'<script defer data-htmlrender-math-runtime="arithmatex">'
                 f"{arithmatex_js}</script>"
             )
-        css = (
-            await self._resources.fetch_text(stylesheet)
-            if stylesheet is not None
-            else await self._builtin("markdown/github-markdown-light.css")
-            + await self._builtin("markdown/pygments-default.css")
-        )
+        if stylesheet is not None:
+            css = await self._resources.fetch_text(stylesheet)
+        else:
+            theme = self._markdown_theme
+            highlight = "dark" if theme == "dark" else "default"
+            css = (
+                await self._builtin(f"markdown/github-markdown-{theme}.css")
+                + await self._builtin("markdown/github-markdown.css")
+                + await self._builtin(f"markdown/pygments-{highlight}.css")
+            )
         html = await self._templates.render(
             MARKDOWN_TEMPLATES,
             "markdown.html",
-            {"md": markdown_render.html, "css": "", "extra": extra},
+            {"md": markdown_render.html, "extra": extra},
             immutable=True,
         )
         stylesheet_base = (

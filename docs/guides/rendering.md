@@ -79,6 +79,22 @@ jpeg_options = RasterOptions(
 
 ## Markdown 使用说明
 
+### 夜间模式
+
+内置 Markdown 模板默认使用浅色主题。在已有的插件配置中设置 `html.markdown_theme` 即可切换到深色主题。
+
+```yaml
+plugins:
+  htmlrender:
+    provider: takumi
+    html:
+      markdown_theme: dark
+```
+
+Takumi 和 Playwright 共用此设置。它会同时切换画布、正文、表格、引用和代码高亮的配色。设为 `light` 可恢复浅色主题。
+
+`rasterize_markdown()` 和 `prepare_markdown()` 传入 `stylesheet` 时，自定义样式表会替换内置主题及代码高亮样式。此时请在自定义样式表中设置 `html, body` 的背景色，避免 JPEG 出现黑边。
+
 ### 传入字符串 vs 传入文件或远程资源
 
 `rasterize_markdown(source, ...)` 的第一个参数区分类型：

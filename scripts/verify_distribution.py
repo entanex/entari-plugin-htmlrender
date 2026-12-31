@@ -60,7 +60,10 @@ BASE_REQUIREMENTS: Final = (
 )
 REQUIRES_PYTHON_FORMS: Final = frozenset({">=3.11,<4.0", "<4.0,>=3.11"})
 PACKAGE_RESOURCES: Final = (
+    "entari_plugin_htmlrender/templates/markdown/github-markdown.css",
     "entari_plugin_htmlrender/templates/markdown/github-markdown-light.css",
+    "entari_plugin_htmlrender/templates/markdown/github-markdown-dark.css",
+    "entari_plugin_htmlrender/templates/markdown/pygments-dark.css",
     "entari_plugin_htmlrender/templates/markdown/markdown.html",
     "entari_plugin_htmlrender/templates/markdown/pygments-default.css",
     "entari_plugin_htmlrender/templates/markdown/katex/katex.min.b64_fonts.css",
