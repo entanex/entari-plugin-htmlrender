@@ -18,6 +18,7 @@ plugins:
     provider_config: # (3)!
       font_families: ["Noto Sans SC"]
     html:            # (4)!
+      markdown_theme: light
       max_pixels: 16777216
       max_concurrency: 2
     graphics:        # (5)!
@@ -35,7 +36,7 @@ plugins:
 1. HTML 渲染后端 ID：`takumi`、`playwright`、第三方 Provider ID 或 `null`（不启用 HTML 渲染，仅保留模板转 HTML、资源与绘图能力）。
 2. 启动策略：`off`（按需启动）、`warmup`（启动时初始化）、`probe`（启动并做最小探测）。当 `provider: null` 时必须保持 `off`。
 3. 当前所选 `provider` 的专属配置，由对应后端负责校验。当 `provider: null` 时必须为空。
-4. 跨所有 HTML 后端生效的输入、像素、体积与并发预算限制。
+4. 各 HTML 后端共用的 Markdown 主题和渲染预算。
 5. 独立的 Pillow / Skia 绘图配置，不依赖 `provider`。
 6. 本地路径白名单、远程请求防护、缓存、模板与 Filehost 设置。
 7. 可选的 Sentry 与 Prometheus 指标上报开关。
@@ -91,6 +92,7 @@ plugins:
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
+| `markdown_theme` | `light` | 内置 Markdown 主题，可选 `light`（浅色）或 `dark`（夜间模式） |
 | `max_source_bytes` | `67108864` (64 MiB) | 单次输入 HTML / Markdown / 文本的最大字节数 |
 | `max_pixels` | `16777216` (1600 万像素) | 输出图片的最大总像素数（宽 × 高） |
 | `max_output_bytes` | `67108864` (64 MiB) | 输出图片编码后的最大字节数 |

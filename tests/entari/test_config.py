@@ -17,6 +17,7 @@ def test_htmlrender_config_defaults() -> None:
     assert settings.provider is None
     assert settings.startup is RuntimeStartupPolicy.OFF
     assert settings.provider_config == {}
+    assert settings.html.markdown_theme == "light"
     assert settings.html.max_source_bytes == 64 * 1024 * 1024
     assert settings.html.max_pixels == 16 * 1024 * 1024
     assert settings.html.max_output_bytes == 64 * 1024 * 1024

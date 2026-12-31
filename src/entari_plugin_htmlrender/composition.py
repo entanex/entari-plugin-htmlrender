@@ -616,6 +616,7 @@ def _build_runtime_for(
         cache_size=cache_settings.template_environment_cache_size,
     )
     preparer = DefaultHtmlPreparer(
+        markdown_theme=config.html.markdown_theme,
         resources=resources,
         templates=templates,
         worker=worker,

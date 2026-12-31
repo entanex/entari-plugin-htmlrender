@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 import keyword
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Literal
 from typing_extensions import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -243,7 +243,9 @@ class GraphicsSettings(_StrictRenderModel):
 
 
 class HtmlRenderSettings(_StrictRenderModel):
-    """Shared limits for provider-neutral HTML raster operations."""
+    """Shared settings for provider-neutral HTML raster operations."""
+
+    markdown_theme: Literal["light", "dark"] = "light"
 
     max_source_bytes: int = Field(default=64 * 1024 * 1024, gt=0)
     max_pixels: int = Field(default=16 * 1024 * 1024, gt=0)
