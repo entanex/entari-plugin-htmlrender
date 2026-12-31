@@ -23,6 +23,7 @@ from entari_plugin_htmlrender.runtime import (  # noqa: TC001
     RenderRuntime,
     RuntimeCapabilities,
 )
+from entari_plugin_htmlrender.tools.contracts import DrawingToolSet  # noqa: TC001
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -152,6 +153,10 @@ class HtmlRenderService(_ServiceBase):
     @property
     def drawings(self) -> DrawingRenderer:
         return self._require_runtime().drawings
+
+    @property
+    def tools(self) -> DrawingToolSet:
+        return self._require_runtime().tools
 
     @property
     def capabilities(self) -> RuntimeCapabilities:

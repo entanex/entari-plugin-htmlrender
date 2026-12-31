@@ -17,6 +17,8 @@ from entari_plugin_htmlrender.graphics.drawings import (
     _UnavailableDrawingRenderer,
 )
 from entari_plugin_htmlrender.rendering.capabilities import CapabilityCatalog
+from entari_plugin_htmlrender.tools.contracts import DrawingToolSet  # noqa: TC001
+from entari_plugin_htmlrender.tools.executor import _UnavailableDrawingToolSet
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -66,6 +68,7 @@ class RenderRuntime:
         capabilities: CapabilityCatalog | None = None,
         provider_id: str | None = None,
         drawings: DrawingRenderer | None = None,
+        tools: DrawingToolSet | None = None,
     ) -> None:
         self._renderer = renderer
         self._templates = templates
@@ -76,6 +79,9 @@ class RenderRuntime:
             drawings
             if drawings is not None
             else _UnavailableDrawingRenderer(operation_admission)
+        )
+        self._tools: DrawingToolSet = (
+            tools if tools is not None else _UnavailableDrawingToolSet()
         )
         self._capabilities = RuntimeCapabilities(
             capabilities if capabilities is not None else CapabilityCatalog()
@@ -110,6 +116,10 @@ class RenderRuntime:
     @property
     def drawings(self) -> DrawingRenderer:
         return self._drawings
+
+    @property
+    def tools(self) -> DrawingToolSet:
+        return self._tools
 
     @property
     def capabilities(self) -> RuntimeCapabilities:

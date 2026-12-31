@@ -19,6 +19,7 @@ from entari_plugin_htmlrender.rendering.ports import (  # noqa: TC001
     PreparedHtmlExecutor,
 )
 from entari_plugin_htmlrender.resources.ports import ResourceAccess  # noqa: TC001
+from entari_plugin_htmlrender.tools.contracts import DrawingToolSet  # noqa: TC001
 
 from .bindings import _HtmlRendererBindings
 from .renderer import _DefaultHtmlRenderer, _DefaultTemplateRenderer
@@ -86,6 +87,7 @@ def build_runtime(
     capabilities: CapabilityCatalog | None = None,
     html_render_budget: HtmlRenderBudget | None = None,
     drawings: DrawingRenderer | None = None,
+    tools: DrawingToolSet | None = None,
 ) -> RenderRuntime:
     """Assemble one host-neutral runtime without acquiring external resources."""
     admission = operation_admission or OperationAdmissionGate()
@@ -113,6 +115,7 @@ def build_runtime(
         resources=resources,
         graphics=graphics,
         drawings=drawings,
+        tools=tools,
         lifecycle=binding.lifecycle,
         capabilities=catalog,
         operation_admission=admission,

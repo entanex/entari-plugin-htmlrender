@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import AbstractContextManager, asynccontextmanager, contextmanager
+import re
 import sys
 from time import perf_counter
 from typing import TYPE_CHECKING
@@ -178,12 +179,63 @@ def record_cache_metrics(
         _record_metrics_safely("Prometheus", record_prometheus_cache_metrics, *args)
 
 
-def _record_error(span: object, error: BaseException) -> None:
-    """Attach bounded failure metadata without exporting raw native objects."""
+_SENSITIVE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(r"(?i)\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{4,}"),
+        r"\1 [REDACTED]",
+    ),
+    (
+        re.compile(
+            r"(?i)\b(token|secret|password|passwd|api[_-]?key|authorization|cookie)\s*([=:])\s*[^\s,;\"']+"
+        ),
+        r"\1\2[REDACTED]",
+    ),
+    (
+        re.compile(r"(https?://)([^/\s@]+@)"),
+        r"\1[REDACTED]@",
+    ),
+    (
+        re.compile(r"(https?://[^\s?#]+)\?[^\s#]+"),
+        r"\1?[REDACTED]",
+    ),
+    (
+        re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+        "[REDACTED_EMAIL]",
+    ),
+    (
+        re.compile(r"(?:/(?:Users|home|var|tmp|etc|Volumes|private)/[^\s,;\"']+)"),
+        "[REDACTED_PATH]",
+    ),
+    (
+        re.compile(r"\b[A-Za-z]:\\[^\s,;\"']+"),
+        "[REDACTED_PATH]",
+    ),
+)
+
+
+def redact_sensitive_text(text: str) -> str:
+    """Mask tokens, credentials, emails, URL queries, and local paths."""
+    result = text
+    for pattern, replacement in _SENSITIVE_PATTERNS:
+        result = pattern.sub(replacement, result)
+    return result
+
+
+def _record_error(
+    span: object,
+    error: BaseException,
+    *,
+    redact: bool = True,
+) -> None:
+    """Attach bounded, redacted failure metadata without exporting raw native objects."""
     set_span_attribute(span, "error.type", type(error).__name__)
+    error_code = getattr(error, "telemetry_error_code", None)
+    if isinstance(error_code, str) and error_code:
+        set_span_attribute(span, "error.code", error_code)
     if not isinstance(error, HtmlRenderError):
         return
-    set_span_attribute(span, "error.message", error.message)
+    message = redact_sensitive_text(error.message) if redact else error.message
+    set_span_attribute(span, "error.message", message)
     set_span_attribute(span, "error.message_truncated", error.message_truncated)
     set_span_attribute(
         span,
@@ -202,12 +254,14 @@ def _operation_context(
     attrs: Mapping[str, str] | None = None,
     sentry: bool,
     prometheus: bool,
+    redact: bool = True,
 ) -> Iterator[None]:
     """Span creation, timing, and metric fan-out shared by every entry point."""
     backend_name = normalize_backend(backend)
     all_attrs = {"render.backend": backend_name}
     if attrs:
-        all_attrs.update(attrs)
+        for key, value in attrs.items():
+            all_attrs[key] = redact_sensitive_text(value) if redact else value
 
     trace_context = None
     if sentry:
@@ -236,7 +290,7 @@ def _operation_context(
             except BaseException as error:
                 status = "error"
                 if span is not None:
-                    _record_error(span, error)
+                    _record_error(span, error, redact=redact)
                     set_span_status(span, status)
                 raise
             finally:
@@ -309,9 +363,16 @@ async def track_render(
 class TelemetryOperationObserver:
     """Instance-configured operation observer over selected exporters."""
 
-    def __init__(self, *, sentry: bool, prometheus: bool) -> None:
+    def __init__(
+        self,
+        *,
+        sentry: bool,
+        prometheus: bool,
+        redact_sensitive_data: bool = True,
+    ) -> None:
         self._sentry = sentry
         self._prometheus = prometheus
+        self._redact = redact_sensitive_data
 
     def observe(
         self,
@@ -327,4 +388,5 @@ class TelemetryOperationObserver:
             attrs=extra,
             sentry=self._sentry,
             prometheus=self._prometheus,
+            redact=self._redact,
         )

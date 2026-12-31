@@ -64,6 +64,9 @@ from entari_plugin_htmlrender.resources.models import RemoteResourceRef
 from entari_plugin_htmlrender.resources.service import ResourceService
 from entari_plugin_htmlrender.runtime.composition import build_runtime
 from entari_plugin_htmlrender.runtime.runtime import RenderRuntime  # noqa: TC001
+from entari_plugin_htmlrender.tools.budget import DrawingToolBudget
+from entari_plugin_htmlrender.tools.executor import DefaultDrawingToolSet
+from entari_plugin_htmlrender.tools.policy import DrawingToolPolicy
 
 from ._graphics_composition import build_graphics_composition
 from .config import HtmlRenderConfig
@@ -76,6 +79,7 @@ if TYPE_CHECKING:
         DrawingRegistryFactory,
         DrawingService,
     )
+    from entari_plugin_htmlrender.graphics.models import GraphicsBackendName
     from entari_plugin_htmlrender.preparation.models import PreparedHtml, RasterOptions
     from entari_plugin_htmlrender.rendering.artifacts import RenderedImage
     from entari_plugin_htmlrender.rendering.models import RenderOperation
@@ -386,6 +390,7 @@ def _select_observers(
             TelemetryOperationObserver(
                 sentry=observability.sentry,
                 prometheus=observability.prometheus,
+                redact_sensitive_data=observability.redact_sensitive_data,
             ),
             TelemetryCacheObserver(
                 sentry=observability.sentry,
@@ -540,12 +545,51 @@ def _build_runtime_for(
     cache_settings = _cache_settings(config)
     worker = AnyioWorkerExecutor()
     operation_admission = OperationAdmissionGate()
+    extra_backends: tuple[GraphicsBackendName, ...] = ()
+    if config.tools.enabled:
+        if config.tools.backend is not None:
+            extra_backends = (config.tools.backend,)
+        elif config.graphics.backend is None and not config.graphics.backends:
+            extra_backends = ("pillow", "skia")
     graphics_composition = build_graphics_composition(
         config.graphics,
         worker=worker,
         observer=operation_observer,
         operation_admission=operation_admission,
         drawing_registry_factory=drawing_registry_factory,
+        extra_backends=extra_backends,
+    )
+    tool_settings = config.tools
+    tools = DefaultDrawingToolSet(
+        backends=graphics_composition.vector_backends,
+        policy=DrawingToolPolicy(
+            enabled=tool_settings.enabled,
+            allowed_tools=tool_settings.allowed_tools,
+            allow_input_images=tool_settings.allow_input_images,
+            default_theme=config.html.markdown_theme,
+            preferred_backend=tool_settings.backend or config.graphics.backend,
+        ),
+        budget=DrawingToolBudget(
+            max_argument_bytes=tool_settings.max_argument_bytes,
+            max_text_chars=tool_settings.max_text_chars,
+            max_output_pixels=min(
+                tool_settings.max_output_pixels,
+                config.graphics.max_pixels,
+            ),
+            max_output_bytes=tool_settings.max_output_bytes,
+            max_output_width=tool_settings.max_output_width,
+            max_output_height=tool_settings.max_output_height,
+            max_elements=tool_settings.max_elements,
+            max_expanded_commands=tool_settings.max_expanded_commands,
+            max_input_attachments=tool_settings.max_input_attachments,
+            max_input_attachment_bytes=tool_settings.max_input_attachment_bytes,
+            max_input_attachment_pixels=tool_settings.max_input_attachment_pixels,
+            timeout_seconds=tool_settings.timeout_seconds,
+            max_calls_per_turn=tool_settings.max_calls_per_turn,
+            max_concurrency_per_session=tool_settings.max_concurrency_per_session,
+        ),
+        operation_admission=operation_admission,
+        observer=operation_observer,
     )
 
     local = config.resources.local_access
@@ -755,6 +799,7 @@ def _build_runtime_for(
         resources=resources,
         graphics=graphics_composition.primary,
         drawings=graphics_composition.drawings,
+        tools=tools,
         operation_admission=operation_admission,
         capabilities=graphics_composition.capabilities,
         html_render_budget=HtmlRenderBudget(
