@@ -17,10 +17,7 @@ from entari_plugin_htmlrender.capabilities import TakumiCapability
 async def export_card(takumi: TakumiCapability) -> tuple[bytes, bytes]:
     source = Document.from_html(
         '<div class="card">Hello, Entari!</div>',
-        stylesheets=[
-            ".card { width:100%; height:100%; padding:24px; "
-            "background:#111827; color:white; font-size:32px }"
-        ],
+        stylesheets=[".card { width:100%; height:100%; padding:24px; " "background:#111827; color:white; font-size:32px }"],
     )
     layout = LayoutOptions(width=480, height=160)
     async with takumi.lease_api() as api:
@@ -103,15 +100,21 @@ async def render_formula(takumi: TakumiCapability) -> bytes:
             r"\int_0^1 x^2\,dx = \frac{1}{3}",
             options=MathOptions(display=True, font_size_px=36),
         )
-        doc = Document.from_node({
-            "type": "container",
-            "style": {
-                "width": "100%", "height": "100%", "display": "flex",
-                "alignItems": "center", "justifyContent": "center",
-                "backgroundColor": "#111827", "color": "#f9fafb",
-            },
-            "children": [formula.to_fragment()],
-        })
+        doc = Document.from_node(
+            {
+                "type": "container",
+                "style": {
+                    "width": "100%",
+                    "height": "100%",
+                    "display": "flex",
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "backgroundColor": "#111827",
+                    "color": "#f9fafb",
+                },
+                "children": [formula.to_fragment()],
+            }
+        )
         bitmap = await api.rasterize(doc, layout=LayoutOptions(width=480, height=160), scale=2)
         return await api.encode(bitmap)
 ```

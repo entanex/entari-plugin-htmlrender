@@ -29,6 +29,7 @@ Always pick the highest-level semantic tool first. Use `draw_canvas` only when e
 ## 2. Per-Tool Constraints & Minimal Examples
 
 ### `draw_card`
+
 - Required: `title` (1–80 chars), `blocks` (1–8 items). Optional: `subtitle` (≤140), `footer` (≤100), `theme`.
 - Block kinds:
   - `{"kind": "text", "text": "..."}` (≤500 chars)
@@ -56,6 +57,7 @@ Always pick the highest-level semantic tool first. Use `draw_canvas` only when e
 ```
 
 ### `draw_chart`
+
 - Required: `title` (≤80), `kind` (`bar` | `line` | `donut`), `labels` (1–32 unique strings, each ≤32 chars), `series` (1–6 items with unique `name` and finite numeric `values`). Optional: `unit` (≤16), `theme`.
 - Cross-field rules:
   - Every `series[i].values` length MUST equal `len(labels)`.
@@ -73,6 +75,7 @@ Always pick the highest-level semantic tool first. Use `draw_canvas` only when e
 ```
 
 ### `draw_diagram`
+
 - Required: `nodes` (1–32), `edges` (0–64). Optional: `title` (≤80), `direction` (`TB` default | `LR`), `theme`.
 - Node: `id` (`^[a-zA-Z][a-zA-Z0-9_-]{0,31}$`, unique), `label` (≤56), optional `shape` (`process` | `decision` | `terminal`), optional `tone`.
 - Edge: `from`, `to` (both must exist in `nodes`), optional `label` (≤24).
@@ -95,6 +98,7 @@ Always pick the highest-level semantic tool first. Use `draw_canvas` only when e
 ```
 
 ### `draw_canvas`
+
 - Required: `width` (64–2048), `height` (64–2048), `elements` (1–128). Optional: `background` (`#RRGGBB`), `theme`.
 - Origin `(0, 0)` is top-left; later elements paint over earlier ones.
 - Element kinds: `rect` (`radius <= min(width, height) // 2`), `ellipse`, `line` (2–64 points, `stroke` 1–48), `arrow` (2–64 points, `stroke` 1–48), `text` (`size` 10–180, optional `color`/`align`/`bold`), `image` (`asset_id`, `fit`: `contain` | `cover`).
@@ -116,6 +120,7 @@ Error responses have the shape `{ok: false, code, path, message, retryable}`. Ne
 ## 4. Host Integration Guide (For Coding Agents)
 
 ### Configuration (`HtmlRenderConfig`)
+
 Built-in drawing tools are **disabled by default**. Enable them explicitly and ensure `[pillow]` or `[skia]` is installed:
 
 ```yaml
@@ -169,6 +174,7 @@ async def handle_tool_call(
 ```
 
 ### Security & Default Budgets
+
 - Always construct `DrawingToolContext` on the host side; never let the model supply `session_id`, `turn_id`, `call_id`, or `allowed_tools`.
 - Pass `call_id` to guarantee idempotent replay (duplicate delivery attaches once) and `turn_id` to enforce the per-turn quota.
 - Default limits: 32 KiB UTF-8 JSON args, 4096 text chars, 4,194,304 output pixels (max 2048×4096), 8 MiB PNG, 128 canvas elements, 4 single-frame PNG/JPEG input attachments (8 MiB / 8M decoded pixels total), 10s timeout, 3 calls/turn, 1 concurrent draw/session.
