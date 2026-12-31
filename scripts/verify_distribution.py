@@ -37,6 +37,7 @@ EXPECTED_EXTRAS: Final = frozenset(
         "sentry",
         "skia",
         "takumi",
+        "takumi-math",
     }
 )
 OPTIONAL_REQUIREMENTS: Final = {
@@ -47,6 +48,7 @@ OPTIONAL_REQUIREMENTS: Final = {
     "sentry": ("sentry-sdk>=2.0.0",),
     "skia": (f"skia-python>={SKIA_MINIMUM_VERSION}",),
     "takumi": (f"takumi-py>={TAKUMI_MINIMUM_VERSION}",),
+    "takumi-math": (f"takumi-py[math]>={TAKUMI_MINIMUM_VERSION}",),
 }
 BASE_REQUIREMENTS: Final = (
     "anyio>=4.13.0",
@@ -302,6 +304,13 @@ async def main() -> None:
         check(bytes(artifact).startswith(b"\x89PNG\r\n\x1a\n"), "Text smoke failed")
         check(artifact.width == 180, "Text smoke returned an unexpected width")
         async with capability.lease_api() as api:
+            from takumi_py import Document, LayoutOptions
+
+            doc = await api.compile_document(Document.from_html("<div>test</div>"))
+            image = await api.rasterize(doc, layout=LayoutOptions(width=24, height=16), scale=2)
+            check(image.size == (48, 32), "Takumi scaled document dimensions differ")
+            check((await api.encode(image)).startswith(b"\x89PNG"), "Bitmap encoding failed")
+            check("glyphs" in await api.cache_stats(), "Missing renderer cache stats")
             check(
                 await api.cached_fonts("memory:missing-font") is None,
                 "A fresh Takumi runtime unexpectedly reported a cached font",
@@ -527,7 +536,8 @@ def _validate_metadata(
     }
     expected_optional.update(
         _canonical_requirement(f"{requirement};extra=='all'")
-        for requirements in OPTIONAL_REQUIREMENTS.values()
+        for extra, requirements in OPTIONAL_REQUIREMENTS.items()
+        if extra != "takumi"  # takumi-math already supplies the renderer in all.
         for requirement in requirements
     )
     missing_optional = expected_optional - normalized

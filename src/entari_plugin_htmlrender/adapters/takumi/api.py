@@ -229,6 +229,8 @@ class TakumiSessionAdapter:
             draw_debug_border=options.get("draw_debug_border", False),
             time_ms=options.get("time_ms", 0),
             dithering=options.get("dithering", "none"),
+            color_scheme=options.get("color_scheme"),
+            grapheme_images=options.get("grapheme_images"),
             lang=options.get("lang"),
             font_families=options.get("font_families"),
             keyframes=options.get("keyframes"),
@@ -252,6 +254,7 @@ class TakumiSessionAdapter:
             resources=self._state.resources,
             stylesheets=stylesheets,
             images=images,
+            image_sources=(options.get("grapheme_images") or {}).values(),
         )
         native = render_defaults(self._state, images=document.images)
         native.update(
@@ -260,7 +263,7 @@ class TakumiSessionAdapter:
             font_size=options.get("font_size", 16.0),
             time_ms=options.get("time_ms", 0),
         )
-        for key in ("keyframes", "lang"):
+        for key in ("keyframes", "lang", "color_scheme", "grapheme_images"):
             value = options.get(key)
             if value is not None:
                 native[key] = value

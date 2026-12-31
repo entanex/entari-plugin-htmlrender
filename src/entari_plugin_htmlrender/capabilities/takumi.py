@@ -32,13 +32,22 @@ from entari_plugin_htmlrender.rendering.capabilities import CapabilityKey
 
 if TYPE_CHECKING:
     from takumi_py import AnimationScene as NativeAnimationScene
+    from takumi_py import CacheStats as NativeCacheStats
+    from takumi_py import CompiledDocument as NativeCompiledDocument
     from takumi_py import CompiledNode as NativeCompiledNode
     from takumi_py import CompiledStyleSheet as NativeCompiledStyleSheet
+    from takumi_py import Document as NativeDocument
     from takumi_py import FontResourceInput as NativeFontResourceInput
+    from takumi_py import LayoutOptions as NativeLayoutOptions
     from takumi_py import MeasuredNode as NativeMeasuredNode
     from takumi_py import NodeInput as NativeNodeInput
+    from takumi_py import RasterImage as NativeRasterImage
+    from takumi_py import RasterOptions as NativeRasterOptions
     from takumi_py import RawAnimationFrame as NativeRawAnimationFrame
     from takumi_py import Renderer as NativeTakumiRenderer
+    from takumi_py import RenderNeeds as NativeRenderNeeds
+    from takumi_py.math import MathOptions as NativeMathOptions
+    from takumi_py.math import MathSvg as NativeMathSvg
 
     _compile_node_signature = project_method_parameters(
         NativeTakumiRenderer.compile_node
@@ -47,6 +56,15 @@ if TYPE_CHECKING:
         NativeTakumiRenderer.compile_keyframes
     )
 else:
+    NativeCacheStats = object
+    NativeDocument = object
+    NativeCompiledDocument = object
+    NativeLayoutOptions = object
+    NativeRasterOptions = object
+    NativeRasterImage = object
+    NativeRenderNeeds = object
+    NativeMathOptions = object
+    NativeMathSvg = object
     NativeAnimationScene = object
     NativeCompiledNode = object
     NativeCompiledStyleSheet = object
@@ -61,7 +79,7 @@ else:
 ImageCacheMode: TypeAlias = Literal["auto", "none"]
 StaticImageFormat: TypeAlias = Literal["png", "jpeg", "jpg", "webp", "ico", "raw"]
 AnimationImageFormat: TypeAlias = Literal["webp", "apng", "gif"]
-# ``floyd-steinberg`` remains a 0.4.0 alias of ``ordered-bayer`` and is
+# ``floyd-steinberg`` remains a deprecated alias of ``ordered-bayer`` and is
 # scheduled for removal in takumi-py 0.6.0.
 DitheringAlgorithm: TypeAlias = Literal[
     "none",
@@ -109,12 +127,17 @@ class TakumiImageResource:
 class TakumiImageResourceLike(Protocol):
     """Promised image duck type accepted without importing Takumi."""
 
-    src: str
-    data: bytes
+    @property
+    def src(self) -> str: ...
+
+    @property
+    def data(self) -> bytes | bytearray | memoryview: ...
 
 
 TakumiImageInput: TypeAlias = (
-    TakumiImageResource | tuple[str, bytes] | TakumiImageResourceLike
+    TakumiImageResource
+    | tuple[str, bytes | bytearray | memoryview]
+    | TakumiImageResourceLike
 )
 ImageInput: TypeAlias = TakumiImageInput
 
@@ -144,7 +167,12 @@ class TakumiCacheStats(Protocol):
     def evictions(self) -> int: ...
 
 
-class TakumiRasterOptions(TypedDict, total=False):
+class _AppearanceOptions(TypedDict, total=False):
+    color_scheme: Literal["light", "dark"]
+    grapheme_images: Mapping[str, str] | None
+
+
+class TakumiRasterOptions(_AppearanceOptions, total=False):
     """Stable raster options for ``TakumiSession.render_html``."""
 
     width: int | None
@@ -162,7 +190,7 @@ class TakumiRasterOptions(TypedDict, total=False):
     lang: str | None
 
 
-class TakumiSvgOptions(TypedDict, total=False):
+class TakumiSvgOptions(_AppearanceOptions, total=False):
     """Stable vector options for ``TakumiSession.render_svg_html``."""
 
     width: int | None
@@ -174,7 +202,7 @@ class TakumiSvgOptions(TypedDict, total=False):
     lang: str | None
 
 
-class TakumiMeasureOptions(TypedDict, total=False):
+class TakumiMeasureOptions(_AppearanceOptions, total=False):
     """Layout-measurement options shared by the HTML, node, and document APIs."""
 
     width: int | None
@@ -201,7 +229,7 @@ class TakumiFrameEncodeOptions(TypedDict, total=False):
     webp_speed: int | None
 
 
-class TakumiAnimationOptions(TakumiFrameEncodeOptions, total=False):
+class TakumiAnimationOptions(TakumiFrameEncodeOptions, _AppearanceOptions, total=False):
     """Scene rendering plus animation-container encoding options."""
 
     width: int | None
@@ -216,7 +244,7 @@ class TakumiAnimationOptions(TakumiFrameEncodeOptions, total=False):
     fps: int
 
 
-class TakumiSequenceOptions(TypedDict, total=False):
+class TakumiSequenceOptions(_AppearanceOptions, total=False):
     """Static raster options for one animation timestamp."""
 
     width: int | None
@@ -345,6 +373,69 @@ class TakumiAPI(Protocol):
 
     @property
     def compiled_cache_stats(self) -> TakumiCacheStats: ...
+
+    async def compile_document(
+        self, document: NativeDocument
+    ) -> NativeCompiledDocument: ...
+
+    async def cache_stats(self) -> NativeCacheStats: ...
+
+    async def load_font_file(self, url: str, data: bytes) -> None: ...
+
+    async def forget_font_file(self, url: str) -> bool: ...
+
+    async def needs(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+        scale: float = 1.0,
+    ) -> NativeRenderNeeds: ...
+
+    async def render(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+        output: NativeRasterOptions | None = None,
+    ) -> bytes: ...
+
+    async def rasterize(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+        scale: float = 1.0,
+        dithering: DitheringAlgorithm = "none",
+        draw_debug_border: bool = False,
+    ) -> NativeRasterImage: ...
+
+    async def measure(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+    ) -> NativeMeasuredNode: ...
+
+    async def render_svg(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+    ) -> str: ...
+
+    async def encode(
+        self,
+        image: NativeRasterImage,
+        format: StaticImageFormat = "png",  # noqa: A002 - mirrors RasterImage.encode
+        *,
+        quality: int | None = None,
+        lossless: bool | None = None,
+    ) -> bytes: ...
+
+    async def typeset_math(
+        self, tex: str, *, options: NativeMathOptions | None = None
+    ) -> NativeMathSvg: ...
 
     async def compile_html(
         self,

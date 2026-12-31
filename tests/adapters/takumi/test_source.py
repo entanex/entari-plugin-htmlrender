@@ -48,8 +48,8 @@ def test_prepared_document_preserves_html_and_stylesheet_order() -> None:
     assert document.html == prepared.html
     assert document.stylesheets == (
         ".explicit { color: blue }",
-        ".extracted { color: red }",
         ".backend { display: flex }",
+        ".extracted { color: red }",
     )
     assert document.images == (TakumiImageResource("memory:avatar", b"image"),)
 

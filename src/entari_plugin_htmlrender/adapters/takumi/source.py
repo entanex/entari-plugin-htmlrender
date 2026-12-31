@@ -31,7 +31,7 @@ from .validation import ensure_native_identifier, ensure_utf8
 _MISSING = object()
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from entari_plugin_htmlrender.preparation.models import DocumentStructureSnapshot
     from entari_plugin_htmlrender.resources.ports import ProviderResourceAccess
@@ -78,6 +78,8 @@ def normalize_image_input(image: object, *, field: str) -> TakumiImageResource:
     if not isinstance(src, str):
         raise TypeError(f"{field}.src must be str, got {type(src).__name__}.")
     ensure_native_identifier(src, field=f"{field}.src")
+    if isinstance(data, (bytearray, memoryview)):
+        data = bytes(data)
     if not isinstance(data, bytes):
         raise TypeError(f"{field}.data must be bytes, got {type(data).__name__}.")
     if cache not in {"auto", "none"}:
@@ -237,6 +239,7 @@ async def materialize_takumi_document(
     stylesheets: Sequence[str] = (),
     images: Sequence[object] | None = None,
     resolve_mode: ResourceMaterializationPolicy | None = None,
+    image_sources: Iterable[str] = (),
 ) -> TakumiDocument:
     """Apply the effective resource mode before native Takumi validation."""
 
@@ -270,6 +273,7 @@ async def materialize_takumi_document(
             snapshot=snapshot,
             document_base=document_base,
             images=images,
+            image_sources=image_sources,
             strict=False,
         )
     try:
@@ -288,6 +292,7 @@ async def materialize_takumi_document(
         snapshot=snapshot,
         document_base=document_base,
         images=images,
+        image_sources=image_sources,
         strict=mode is ResourceMaterializationPolicy.STRICT,
     )
 
@@ -319,13 +324,17 @@ def _build_takumi_document(
     document_base: str | None,
     stylesheets: Sequence[str] = (),
     images: Sequence[object] | None = None,
+    image_sources: Iterable[str] = (),
     strict: bool = True,
 ) -> TakumiDocument:
     shared_stylesheets = tuple(prepared.stylesheets)
     backend_stylesheets = tuple(
         PreparedStylesheet(css=css, base_url=document_base) for css in stylesheets
     )
-    all_stylesheets = (*shared_stylesheets, *backend_stylesheets)
+    # Takumi 0.5 applies embedded style blocks after explicit stylesheets.
+    all_stylesheets = sorted(
+        (*shared_stylesheets, *backend_stylesheets), key=lambda sheet: sheet.embedded
+    )
     for index, stylesheet in enumerate(all_stylesheets):
         _validate_stylesheet(stylesheet, field=f"stylesheets[{index}]")
 
@@ -350,6 +359,11 @@ def _build_takumi_document(
             )
         )
 
+    # Grapheme replacements have no corresponding <img> or CSS url().
+    references.extend(
+        (source, document_base, f"image_sources[{index}]")
+        for index, source in enumerate(image_sources)
+    )
     selected: dict[str, TakumiImageResource] = {}
     unresolved: list[str] = []
     for raw_reference, base_url, field in references:

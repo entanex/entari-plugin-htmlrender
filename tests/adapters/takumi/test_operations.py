@@ -21,6 +21,7 @@ from tests.adapters.takumi.helpers import resource_service
 
 @dataclass
 class _FakeConfig:
+    color_scheme: str = "light"
     font_families: list[str] = field(default_factory=list)
     default_lang: str | None = None
 

@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, ParamSpec, Protocol, TypeGuard, TypeVar
 import anyio
 from anyio.to_thread import run_sync
 
+from entari_plugin_htmlrender.errors import CapabilityUnavailableError
 from entari_plugin_htmlrender.resources.models import FileResourceRef
 from entari_plugin_htmlrender.resources.observation import NoopCacheObserver
 
@@ -31,6 +32,7 @@ from .validation import (
 
 if TYPE_CHECKING:
     from takumi_py import FontResource
+    from takumi_py.math import MathOptions, MathSvg, MathTypesetter
 
     from entari_plugin_htmlrender.capabilities.takumi import UnicodeRange
     from entari_plugin_htmlrender.resources.observation import CacheObserver
@@ -294,6 +296,7 @@ class TakumiRuntimeState:
         init=False,
         repr=False,
     )
+    _math: MathTypesetter | None = field(default=None, init=False, repr=False)
     _closed_flag: bool = field(default=False, init=False, repr=False)
     _font_registrations: dict[str, _FontRegistration] = field(
         default_factory=dict,
@@ -731,6 +734,29 @@ class TakumiRuntimeState:
 
         return await self.run(_cached)
 
+    async def typeset_math(self, tex: str, options: MathOptions | None) -> MathSvg:
+        """Reuse one bounded MathJax worker per runtime, created on first use."""
+
+        def typeset() -> MathSvg:
+            from takumi_py.math import (  # noqa: PLC0415
+                MathRuntimeUnavailableError,
+                MathTypesetter,
+            )
+
+            try:
+                with self._lifecycle_lock:
+                    self._ensure_open()
+                    if self._math is None:
+                        self._math = MathTypesetter()
+                    engine = self._math
+                return engine.typeset(tex, options=options)
+            except MathRuntimeUnavailableError as error:
+                raise CapabilityUnavailableError(
+                    "takumi.math", detail="Install takumi-py[math] for local MathJax."
+                ) from error
+
+        return await self.run(typeset)
+
     def _release_resources(self) -> None:
         """Drop native-backed cache, font, and renderer state in a worker."""
 
@@ -740,6 +766,9 @@ class TakumiRuntimeState:
             self.registered_font_families = ()
         with self._lifecycle_lock:
             self.renderer = None
+            math_engine, self._math = self._math, None
+        if math_engine is not None:
+            math_engine.close()
 
     async def aclose(self) -> None:
         with self._lifecycle_lock:
@@ -931,6 +960,8 @@ def render_defaults(
         options["images"] = tuple(images)
     if state.config.font_families:
         options["font_families"] = tuple(state.config.font_families)
+    if state.config.color_scheme != "light":
+        options["color_scheme"] = state.config.color_scheme
     if state.config.default_lang is not None:
         options["lang"] = state.config.default_lang
     return options

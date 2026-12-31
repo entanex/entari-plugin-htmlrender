@@ -17,16 +17,27 @@ from typing import (
 from typing_extensions import Unpack
 
 from entari_plugin_htmlrender.capabilities.takumi import (
+    DitheringAlgorithm,
     FileCachePolicy,
     GenericFontFamily,
     ImageInput,
     NativeAnimationScene,
+    NativeCacheStats,
+    NativeCompiledDocument,
     NativeCompiledNode,
     NativeCompiledStyleSheet,
+    NativeDocument,
     NativeFontResourceInput,
+    NativeLayoutOptions,
+    NativeMathOptions,
+    NativeMathSvg,
     NativeMeasuredNode,
     NativeNodeInput,
+    NativeRasterImage,
+    NativeRasterOptions,
     NativeRawAnimationFrame,
+    NativeRenderNeeds,
+    StaticImageFormat,
     TakumiAnimationOptions,
     TakumiCacheStats,
     TakumiCompiledDocument,
@@ -54,7 +65,7 @@ from .operations import (
     validate_device_pixel_ratio,
 )
 from .runtime import TakumiRuntimeState, render_defaults
-from .source import materialize_takumi_document
+from .source import image_resource_keys, materialize_takumi_document
 from .types import TakumiImageResource
 
 if TYPE_CHECKING:
@@ -150,7 +161,11 @@ def _static_raster_kwargs(
     )
     if time_ms is not None:
         native["time_ms"] = time_ms
-    _apply_present(native, options, ("quality", "lossless", "keyframes", "lang"))
+    _apply_present(
+        native,
+        options,
+        ("quality", "lossless", "keyframes", "lang", "color_scheme", "grapheme_images"),
+    )
     _apply_font_families(native, options.get("font_families"))
     return native
 
@@ -177,7 +192,9 @@ def _measure_kwargs(
         time_ms=options.get("time_ms", 0),
         dithering=options.get("dithering", "none"),
     )
-    _apply_present(native, options, ("keyframes", "lang"))
+    _apply_present(
+        native, options, ("keyframes", "lang", "color_scheme", "grapheme_images")
+    )
     _apply_font_families(native, options.get("font_families"))
     return native
 
@@ -195,7 +212,9 @@ def _svg_kwargs(
         font_size=options.get("font_size", 16.0),
         time_ms=options.get("time_ms", 0),
     )
-    _apply_present(native, options, ("keyframes", "lang"))
+    _apply_present(
+        native, options, ("keyframes", "lang", "color_scheme", "grapheme_images")
+    )
     _apply_font_families(native, options.get("font_families"))
     return native
 
@@ -228,7 +247,9 @@ def _animation_kwargs(
         fps=options.get("fps", 30),
     )
     native.update(_frame_encode_kwargs(options))
-    _apply_present(native, options, ("keyframes", "lang"))
+    _apply_present(
+        native, options, ("keyframes", "lang", "color_scheme", "grapheme_images")
+    )
     _apply_font_families(native, options.get("font_families"))
     return native
 
@@ -339,11 +360,143 @@ class TakumiAPIAdapter:
             self._ensure_open("takumi.api.compiled_cache_stats")
             return self._state.compiled_cache_stats
 
+    def _layout(self, layout: NativeLayoutOptions | None) -> NativeLayoutOptions:
+        if layout is not None:
+            return layout
+        from takumi_py import LayoutOptions  # noqa: PLC0415
+
+        config = self._state.config
+        return LayoutOptions(
+            lang=config.default_lang,
+            font_families=config.font_families or None,
+            color_scheme=config.color_scheme,
+        )
+
     @staticmethod
     def _prepared(html: str | PreparedHtml, base_url: str | None) -> PreparedHtml:
         if isinstance(html, PreparedHtml):
             return html
         return parse_html(html, base_url=base_url)
+
+    @_tracked("takumi.api.compile_document")
+    async def compile_document(
+        self, document: NativeDocument
+    ) -> NativeCompiledDocument:
+        from takumi_py import compile_document  # noqa: PLC0415
+
+        return await self._state.run(compile_document, document)
+
+    @_tracked("takumi.api.cache_stats")
+    async def cache_stats(self) -> NativeCacheStats:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(Renderer.cache_stats)
+
+    @_tracked("takumi.api.load_font_file")
+    async def load_font_file(self, url: str, data: bytes) -> None:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(Renderer.load_font_file, url, data)
+
+    @_tracked("takumi.api.forget_font_file")
+    async def forget_font_file(self, url: str) -> bool:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(Renderer.forget_font_file, url)
+
+    @_tracked("takumi.api.needs")
+    async def needs(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+        scale: float = 1.0,
+    ) -> NativeRenderNeeds:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(
+            Renderer.needs, document, layout=self._layout(layout), scale=scale
+        )
+
+    @_tracked("takumi.api.render")
+    async def render(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+        output: NativeRasterOptions | None = None,
+    ) -> bytes:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(
+            Renderer.render, document, layout=self._layout(layout), output=output
+        )
+
+    @_tracked("takumi.api.rasterize")
+    async def rasterize(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+        scale: float = 1.0,
+        dithering: DitheringAlgorithm = "none",
+        draw_debug_border: bool = False,
+    ) -> NativeRasterImage:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(
+            Renderer.rasterize,
+            document,
+            layout=self._layout(layout),
+            scale=scale,
+            dithering=dithering,
+            draw_debug_border=draw_debug_border,
+        )
+
+    @_tracked("takumi.api.measure")
+    async def measure(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+    ) -> NativeMeasuredNode:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(
+            Renderer.measure, document, layout=self._layout(layout)
+        )
+
+    @_tracked("takumi.api.render_svg")
+    async def render_svg(
+        self,
+        document: NativeDocument | NativeCompiledDocument,
+        *,
+        layout: NativeLayoutOptions | None = None,
+    ) -> str:
+        from takumi_py import Renderer  # noqa: PLC0415
+
+        return await self._state.invoke_renderer(
+            Renderer.render_svg, document, layout=self._layout(layout)
+        )
+
+    @_tracked("takumi.api.encode")
+    async def encode(
+        self,
+        image: NativeRasterImage,
+        format: StaticImageFormat = "png",  # noqa: A002 - mirrors RasterImage.encode
+        *,
+        quality: int | None = None,
+        lossless: bool | None = None,
+    ) -> bytes:
+        return await self._state.run(
+            image.encode, format, quality=quality, lossless=lossless
+        )
+
+    @_tracked("takumi.api.typeset_math")
+    async def typeset_math(
+        self, tex: str, *, options: NativeMathOptions | None = None
+    ) -> NativeMathSvg:
+        return await self._state.typeset_math(tex, options)
 
     @_tracked("takumi.api.compile_html")
     async def compile_html(
@@ -359,6 +512,7 @@ class TakumiAPIAdapter:
             resources=self._state.resources,
             stylesheets=stylesheets,
             images=images,
+            image_sources=image_resource_keys(images),
         )
         node, compiled_stylesheets = await self._state.compile_document(
             document.html,
@@ -435,6 +589,8 @@ class TakumiAPIAdapter:
             draw_debug_border=options.get("draw_debug_border", False),
             time_ms=options.get("time_ms", 0),
             dithering=options.get("dithering", "none"),
+            color_scheme=options.get("color_scheme"),
+            grapheme_images=options.get("grapheme_images"),
             lang=options.get("lang"),
             font_families=options.get("font_families"),
             keyframes=options.get("keyframes"),
@@ -477,6 +633,7 @@ class TakumiAPIAdapter:
             resources=self._state.resources,
             stylesheets=stylesheets,
             images=images,
+            image_sources=(options.get("grapheme_images") or {}).values(),
         )
         native = _measure_kwargs(
             self._state,
@@ -528,6 +685,7 @@ class TakumiAPIAdapter:
             resources=self._state.resources,
             stylesheets=stylesheets,
             images=images,
+            image_sources=(options.get("grapheme_images") or {}).values(),
         )
         native = _svg_kwargs(
             self._state,

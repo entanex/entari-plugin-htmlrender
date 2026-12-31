@@ -16,6 +16,17 @@ SESSION_METHODS = {
     "render_svg_html",
 }
 ADVANCED_METHODS = {
+    "cache_stats",
+    "compile_document",
+    "encode",
+    "forget_font_file",
+    "load_font_file",
+    "measure",
+    "needs",
+    "rasterize",
+    "render",
+    "render_svg",
+    "typeset_math",
     "compile_html",
     "compile_keyframes",
     "compile_node",
