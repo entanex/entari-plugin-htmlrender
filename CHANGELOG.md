@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and versioning follows the [release policy](docs/project/release-and-governance.md).
 
 <!-- insertion marker -->
+## [v0.2.1](https://github.com/entanex/entari-plugin-htmlrender/releases/tag/v0.2.1) - 2026-12-31
+
+<small>[Compare with v0.2.0](https://github.com/entanex/entari-plugin-htmlrender/compare/v0.2.0...v0.2.1)</small>
+
+### Added
+
+- Add built-in LLM drawing tools (`draw_card`, `draw_chart`, `draw_diagram`, `draw_canvas`) via `DrawingToolSet` and `service.tools` (disabled by default under `tools.enabled`), backed by Pillow and Skia vector rendering, strict JSON Schema validation, resource budgets, OpenAI/MCP export helpers, and an Agent Skill (`skills/htmlrender-drawing-tools/SKILL.md`).
+- Add `observability.redact_sensitive_data` (enabled by default) and full Sentry/Prometheus span and metric instrumentation for LLM drawing tools.
+- Expose Takumi document compilation, resource discovery, CSS font loading, bitmap reuse, cache statistics, color schemes and grapheme images through managed leases.
+- Add the optional `takumi-math` extra and `typeset_math()` for local TeX rendering.
+- Set `html.markdown_theme` to `dark` for dark Markdown pages and syntax highlighting. The default remains `light`.
+
+### Changed
+
+- The Takumi provider now requires `takumi-py>=0.5.0`.
+
+### Fixed
+
+- The built-in Markdown themes fill the entire canvas, preventing transparent margins and black JPEG borders in Takumi, including on wide and fixed-height images.
+
 ## [v0.2.0](https://github.com/entanex/entari-plugin-htmlrender/releases/tag/v0.2.0) - 2026-11-27
 
 <small>[Compare with v0.1.0](https://github.com/entanex/entari-plugin-htmlrender/compare/v0.1.0...v0.2.0)</small>
