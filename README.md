@@ -89,12 +89,14 @@ async def render_card(renderer: HtmlRenderer) -> RenderedImage:
 
 ## 示例与文档
 
-- **示例项目**
-  - [Jinja2 模板渲染](examples/template_render)
-  - [Takumi SVG 与字体接口](examples/takumi_capability)
-  - [远程 Playwright 浏览器](examples/remote_browser)
-  - [Pillow / Skia Python 绘图与热重载](examples/graphics_render)
-  - [自定义 Provider 扩展](examples/echo-provider)
+| 示例项目 | 实际渲染结果 |
+| --- | --- |
+| [Jinja2 模板渲染](examples/template_render) | [个人资料卡](examples/template_render/output/profile.png) · [纯文本](examples/template_render/output/text.png) |
+| [Takumi SVG 与字体接口](examples/takumi_capability) | [SVG 卡片](examples/takumi_capability/output/card.svg) |
+| [远程 Playwright 浏览器](examples/remote_browser) | [文档首页截图](examples/remote_browser/output/homepage.png) · [Markdown 表格](examples/remote_browser/output/markdown.png) |
+| [Pillow / Skia Python 绘图与热重载](examples/graphics_render) | [Pillow 卡片](examples/graphics_render/output/pillow-card.png) · [Skia 卡片](examples/graphics_render/output/skia-profile.png) · [全部 7 张图](examples/graphics_render#渲染结果) |
+| [自定义 Provider 扩展](examples/echo-provider) | [1 × 1 PNG 的放大预览](examples/echo-provider) |
+
 - **深入阅读**
   - [如何选择渲染方案](docs/start/choosing-backend.md) · [Python 绘图指南](docs/guides/python-drawing.md) · [生产最佳实践](docs/guides/best-practices.md) · [故障排查](docs/configuration/troubleshooting.md) · [参与贡献](CONTRIBUTING.md)
 

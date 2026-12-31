@@ -1,5 +1,26 @@
 # Pillow / Skia 绘图
 
+## 渲染结果
+
+下表展示两个后端对同一个 `RasterScene` 的输出，以及配置中各个 Python 绘图入口的结果。所有原图均为 640 × 360 的 PNG，点击可查看原始尺寸。
+
+| [固定场景 · Pillow](output/scene-pillow.png) | [固定场景 · Skia](output/scene-skia.png) |
+| --- | --- |
+| ![Pillow 矩形场景](output/scene-pillow.png) | ![Skia 矩形场景](output/scene-skia.png) |
+| [单文件绘图 · pillow-card](output/pillow-card.png) | [单文件绘图 · skia-profile](output/skia-profile.png) |
+| ![Pillow 资料卡](output/pillow-card.png) | ![Skia 资料卡](output/skia-profile.png) |
+| [共享样式 · profile](output/profile.png) | [共享样式 · badge](output/badge.png) |
+| ![Ada 的资料卡](output/profile.png) | ![使用同一调色板的徽章](output/badge.png) |
+
+<details>
+<summary>查看包入口 card 的输出</summary>
+
+![包入口绘制的 Hello, Entari](output/card.png)
+
+</details>
+
+## 运行方式
+
 [`example.py`](example.py) 演示独立的 `GraphicsRenderer` / `RasterScene` 路径。[`render_drawing.py`](render_drawing.py) 演示 `DrawingRenderer` 如何按名称执行 Python 绘图函数并返回 `RenderedImage`。两部分共用 Pillow/Skia native 后端，但入口和输入类型不同。
 
 安装两种后端：
