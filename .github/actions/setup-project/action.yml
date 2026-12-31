@@ -14,8 +14,12 @@ inputs:
     description: Cache key suffix that separates workflow responsibilities
     required: false
     default: project
+  debug:
+    description: Print toolchain and installed package versions after synchronization
+    required: false
+    default: "false"
   dependency-scope:
-    description: Dependency scope to synchronize (all, docs, test, or none)
+    description: Dependency scope to synchronize (all, ci, docs, test, or none)
     required: false
     default: all
 
@@ -44,6 +48,9 @@ runs:
           all)
             uv sync --locked --all-extras --all-groups
             ;;
+          ci)
+            uv sync --locked --all-extras --group dev --group test
+            ;;
           docs)
             uv sync --locked --group docs --no-default-groups
             ;;
@@ -55,3 +62,13 @@ runs:
             exit 1
             ;;
         esac
+
+    - name: Show toolchain and dependency versions
+      if: inputs.debug == 'true' && inputs.dependency-scope != 'none'
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "$RUNNER_OS/$RUNNER_ARCH"
+        uv --version
+        uv run --no-sync python --version
+        uv pip list

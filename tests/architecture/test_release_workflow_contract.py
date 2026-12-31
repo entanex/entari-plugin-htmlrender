@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import runpy
+import textwrap
 import tomllib
 
 import pytest
@@ -91,7 +92,7 @@ def test_project_and_docs_setup_have_single_owners() -> None:
     docs = (LOCAL_ACTIONS / "build-docs" / "action.yml").read_text(encoding="utf-8")
 
     assert "astral-sh/setup-uv@" in setup
-    for scope in ("all)", "docs)", "test)"):
+    for scope in ("all)", "ci)", "docs)", "test)"):
         assert scope in setup
     assert "uv run zensical build --strict" in docs
 
@@ -201,6 +202,69 @@ def test_required_check_contexts_remain_stable() -> None:
         "Entari Compatibility Matrix",
     ):
         assert f'"context": "{context}"' in ruleset
+
+
+def test_ci_runs_arm_wheel_and_restricts_self_hosted_tests() -> None:
+    ci = _workflow("ci.yml")
+    wheel = ci.split("  package-wheel-smoke:\n", 1)[1].split("    steps:", 1)[0]
+    assert 'python-version: "3.12"\n            arch: arm64' in wheel
+    assert "runner: ubuntu-24.04-arm" in wheel
+    macos = ci.split("  macos-tests:\n", 1)[1].split("    steps:", 1)[0]
+    assert "runs-on: [self-hosted, macOS, ARM64]" in macos
+    assert (
+        "if: github.event_name == 'workflow_dispatch' && "
+        "github.ref == 'refs/heads/main' && inputs.run_macos_tests" in macos
+    )
+
+
+@pytest.mark.parametrize(
+    ("requested", "macos", "quality", "passes"),
+    [
+        (False, "skipped", "success", True),
+        (True, "success", "success", True),
+        (True, "skipped", "success", False),
+        (True, "failure", "success", False),
+        (False, "skipped", "failure", False),
+        (False, "skipped", "skipped", False),
+        (False, "skipped", "cancelled", False),
+    ],
+)
+def test_ci_summary_requires_all_selected_jobs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    requested: bool,
+    macos: str,
+    quality: str,
+    passes: bool,
+) -> None:
+    ci = _workflow("ci.yml")
+    jobs, summary = ci.split("  result:\n", 1)
+    needs = re.findall(r"^      - ([a-z-]+)$", summary, re.MULTILINE)
+    assert set(needs) == set(
+        re.findall(r"^  ([a-z-]+):$", jobs.split("jobs:\n")[1], re.MULTILINE)
+    )
+    results = dict.fromkeys(needs, "success")
+    results.update({"macos-tests": macos, "quality": quality})
+    report = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(report))
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("MACOS_REQUESTED", json.dumps(requested))
+    monkeypatch.setenv(
+        "RESULTS", json.dumps({k: {"result": v} for k, v in results.items()})
+    )
+    script = tmp_path / "summary.py"
+    script.write_text(
+        textwrap.dedent(summary.split("run: |\n", 1)[1]), encoding="utf-8"
+    )
+    if passes:
+        runpy.run_path(str(script))
+    else:
+        with pytest.raises(SystemExit, match="Required checks failed"):
+            runpy.run_path(str(script))
+    output = report.read_text(encoding="utf-8")
+    for job, result in results.items():
+        assert f"| {job} | {result} |" in output
 
 
 def test_entari_compatibility_gates_main_and_release_merges() -> None:

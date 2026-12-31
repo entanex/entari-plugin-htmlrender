@@ -6,6 +6,15 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+    inputs:
+      debug_enabled:
+        description: Show Python, uv and installed dependency versions
+        type: boolean
+        default: false
+      run_macos_tests:
+        description: Run tests on a self-hosted Apple silicon runner (main only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +22,7 @@ permissions:
 concurrency:
   # Keep every trusted main SHA alive: Auto Tag joins the exact push runs.
   # Pull request updates still replace stale checks for the same PR ref.
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -27,10 +36,13 @@ jobs:
         include:
           - check: ruff
             name: Ruff
+            targets: ruff-format-check ruff-check
           - check: ty
             name: Ty
+            targets: ty
           - check: basedpyright
             name: Basedpyright
+            targets: typecheck
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,29 +52,26 @@ jobs:
         uses: ./.github/actions/setup-project
         with:
           cache-suffix: quality-${{ matrix.check }}-${{ github.event_name }}
-          dependency-scope: all
+          dependency-scope: ci
+          debug: ${{ inputs.debug_enabled || false }}
 
       - name: Run ${{ matrix.name }}
         shell: bash
         env:
-          QUALITY_CHECK: ${{ matrix.check }}
+          TARGETS: ${{ matrix.targets }}
         run: |
           set -euo pipefail
-          case "${QUALITY_CHECK}" in
-            ruff)
-              make ruff-format-check ruff-check
-              ;;
-            ty)
-              make ty
-              ;;
-            basedpyright)
-              make typecheck
-              ;;
-            *)
-              echo "::error::Unsupported quality check: ${QUALITY_CHECK}"
-              exit 1
-              ;;
-          esac
+          read -ra targets <<< "$TARGETS"
+          make "${targets[@]}" 2>&1 | tee "$RUNNER_TEMP/quality.log"
+
+      - name: Upload task log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-${{ matrix.check }}-log
+          path: ${{ runner.temp }}/quality.log
+          if-no-files-found: warn
+          retention-days: 14
 
   package:
     name: Package Build
@@ -93,6 +102,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-dist
+          compression-level: 0
           path: |
             dist/*.whl
             dist/*.tar.gz
@@ -109,14 +119,21 @@ jobs:
           retention-days: 14
 
   package-wheel-smoke:
-    name: Wheel Smoke (Python ${{ matrix.python-version }})
+    name: Wheel Smoke (Python ${{ matrix.python-version }}) / ${{ matrix.arch }}
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
+        # Package Build already verifies the wheel and sdist on Python 3.12 x64.
         python-version: ["3.11", "3.13", "3.14"]
+        arch: [x64]
+        runner: [ubuntu-latest]
+        include:
+          - python-version: "3.12"
+            arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,7 +143,7 @@ jobs:
         uses: ./.github/actions/setup-project
         with:
           python-version: ${{ matrix.python-version }}
-          cache-suffix: package-wheel-${{ matrix.python-version }}-${{ github.event_name }}
+          cache-suffix: package-wheel-${{ matrix.arch }}-${{ matrix.python-version }}-${{ github.event_name }}
           dependency-scope: none
 
       - name: Install Skia runtime libraries
@@ -139,14 +156,25 @@ jobs:
           path: dist
 
       - name: Verify installed wheel
+        shell: bash
         env:
           PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
+          set -euo pipefail
           python3 scripts/verify_distribution.py dist \
             --expected-version "$(uv version --short)" \
             --python "${PYTHON_VERSION}" \
             --uv uv \
-            --wheel-only-smoke
+            --wheel-only-smoke 2>&1 | tee "$RUNNER_TEMP/wheel.log"
+
+      - name: Upload task log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-py${{ matrix.python-version }}-${{ matrix.arch }}-log
+          path: ${{ runner.temp }}/wheel.log
+          if-no-files-found: warn
+          retention-days: 14
 
   remote-browser-render:
     name: Remote Browser Render Smoke (Docker)
@@ -180,45 +208,17 @@ jobs:
         id: playwright-version
         shell: bash
         run: |
-          PLAYWRIGHT_VERSION=$(python3 - <<'PY'
+          set -euo pipefail
+          python3 - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import tomllib
           from pathlib import Path
 
-          try:
-              import tomllib
-          except ModuleNotFoundError:
-              tomllib = None
-
-
-          def parse_package_version(text, package_name):
-              if tomllib is not None:
-                  lock = tomllib.loads(text)
-                  for package in lock["package"]:
-                      if package["name"] == package_name:
-                          return package["version"]
-                  return None
-
-              current_name = None
-              for line in text.splitlines():
-                  stripped = line.strip()
-                  if stripped == "[[package]]":
-                      current_name = None
-                      continue
-                  if stripped.startswith("name = "):
-                      current_name = stripped.split('"', 2)[1]
-                      continue
-                  if current_name == package_name and stripped.startswith("version = "):
-                      return stripped.split('"', 2)[1]
-              return None
-
-
-          version = parse_package_version(Path("uv.lock").read_text(), "playwright")
-          if version is None:
-              raise SystemExit("playwright package not found in uv.lock")
-          print(version)
-          PY
-          )
-          echo "version=${PLAYWRIGHT_VERSION}" >> "${GITHUB_OUTPUT}"
-          echo "Resolved Playwright version: ${PLAYWRIGHT_VERSION}"
+          packages = tomllib.loads(Path("uv.lock").read_text())["package"]
+          versions = {pkg["version"] for pkg in packages if pkg["name"] == "playwright"}
+          if len(versions) != 1:
+              raise SystemExit("Expected one Playwright version in uv.lock")
+          print(f"version={versions.pop()}")
+          PYTHON
 
       - name: Build playwright server image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -271,9 +271,114 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache-suffix: entari-load-${{ matrix.python-version }}-${{ github.event_name }}
           dependency-scope: test
+          debug: ${{ inputs.debug_enabled || false }}
 
       - name: Verify library and Entari loading
-        run: uv run pytest tests/entari/test_plugin.py -q --no-cov
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run pytest tests/entari/test_plugin.py -q --no-cov 2>&1 | tee "$RUNNER_TEMP/entari.log"
+
+      - name: Upload task log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: entari-load-py${{ matrix.python-version }}-log
+          path: ${{ runner.temp }}/entari.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  drawing-tools:
+    name: LLM Drawing Tools & Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up project
+        uses: ./.github/actions/setup-project
+        with:
+          cache-suffix: drawing-tools-${{ github.event_name }}
+          dependency-scope: test
+          debug: ${{ inputs.debug_enabled || false }}
+
+      - name: Run drawing tools tests with coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run pytest tests/tools \
+            -o addopts="" \
+            --cov=entari_plugin_htmlrender.tools \
+            --cov=entari_plugin_htmlrender.graphics.primitives \
+            --cov=entari_plugin_htmlrender.graphics.layout \
+            --cov-report=term-missing \
+            --cov-report="xml:${RUNNER_TEMP}/drawing-tools-coverage.xml" \
+            --cov-fail-under=85 \
+            -q 2>&1 | tee "$RUNNER_TEMP/drawing-tools.log"
+
+      - name: Publish drawing tools coverage summary
+        if: always()
+        shell: python
+        run: |
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          xml_path = Path(os.environ["RUNNER_TEMP"]) / "drawing-tools-coverage.xml"
+          if not xml_path.is_file():
+              raise SystemExit(0)
+          root = ET.parse(xml_path).getroot()
+          rate = float(root.attrib.get("line-rate", "0")) * 100.0
+          cov = int(root.attrib.get("lines-covered", "0"))
+          valid = int(root.attrib.get("lines-valid", "0"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print("### LLM Drawing Tools Coverage\n", file=summary)
+              print(f"- **Covered Lines**: {cov} / {valid} (**{rate:.2f}%**)", file=summary)
+
+      - name: Upload drawing tools log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drawing-tools-log
+          path: |
+            ${{ runner.temp }}/drawing-tools.log
+            ${{ runner.temp }}/drawing-tools-coverage.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  macos-tests:
+    name: Tests (Self-Hosted macOS) / arm64
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_macos_tests
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up project
+        uses: ./.github/actions/setup-project
+        with:
+          dependency-scope: ci
+          cache-suffix: macos-tests-arm64
+          debug: ${{ inputs.debug_enabled }}
+
+      - name: Run CI tests on Apple silicon
+        shell: bash
+        run: |
+          set -euo pipefail
+          make test-ci PYTEST_PARALLEL= 2>&1 | tee "$RUNNER_TEMP/macos.log"
+
+      - name: Upload task log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-arm64-log
+          path: ${{ runner.temp }}/macos.log
+          if-no-files-found: warn
+          retention-days: 14
 
   result:
     name: Required Checks
@@ -284,32 +389,34 @@ jobs:
       - package-wheel-smoke
       - remote-browser-render
       - entari-load
+      - drawing-tools
+      - macos-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
       - name: Require every CI layer
-        shell: bash
+        shell: python
         env:
-          ENTARI_LOAD_RESULT: ${{ needs.entari-load.result }}
-          PACKAGE_RESULT: ${{ needs.package.result }}
-          PACKAGE_WHEEL_SMOKE_RESULT: ${{ needs.package-wheel-smoke.result }}
-          QUALITY_RESULT: ${{ needs.quality.result }}
-          REMOTE_BROWSER_RESULT: ${{ needs.remote-browser-render.result }}
+          RESULTS: ${{ toJSON(needs) }}
+          MACOS_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.run_macos_tests }}
         run: |
-          failed=false
-          for result in \
-            "${QUALITY_RESULT}" \
-            "${PACKAGE_RESULT}" \
-            "${PACKAGE_WHEEL_SMOKE_RESULT}" \
-            "${REMOTE_BROWSER_RESULT}" \
-            "${ENTARI_LOAD_RESULT}"; do
-            if [[ "${result}" != "success" ]]; then
-              failed=true
-            fi
-          done
-          if [[ "${failed}" == "true" ]]; then
-            echo "::error::At least one required CI layer did not succeed."
-            exit 1
-          fi
-          echo "All required CI layers succeeded."
+          import json
+          import os
+
+          results = json.loads(os.environ["RESULTS"])
+          requested = os.environ["MACOS_REQUESTED"] == "true"
+          failed = []
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("| Job | Result |\n| --- | --- |", file=summary)
+              for job, details in results.items():
+                  result = details["result"]
+                  print(f"| {job} | {result} |", file=summary)
+                  if job == "macos-tests" and not requested and result == "skipped":
+                      continue
+                  if result != "success":
+                      failed.append(f"{job}={result}")
+          if requested and os.environ["GITHUB_REF"] != "refs/heads/main":
+              raise SystemExit("::error::Run self-hosted macOS tests from main only.")
+          if failed:
+              raise SystemExit("::error::Required checks failed: " + ", ".join(failed))

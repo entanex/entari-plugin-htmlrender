@@ -54,7 +54,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache-suffix: coverage-py${{ matrix.python-version }}-${{ matrix.target.arch }}
-          dependency-scope: all
+          dependency-scope: ci
+          debug: ${{ inputs.debug_enabled || false }}
 
       - name: Install Skia runtime libraries
         uses: ./.github/actions/setup-skia-runtime
@@ -72,12 +73,6 @@ jobs:
           uv --version
           if command -v lscpu >/dev/null 2>&1; then lscpu; fi
 
-      - name: Show Dependency Snapshot
-        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.debug_enabled == 'true' }}
-        run: |
-          uv pip list
-          uv tree
-
       - name: Run tests with coverage
         run: |
           set -o pipefail
@@ -88,13 +83,49 @@ jobs:
             --cov-fail-under=90 \
             -ra 2>&1 | tee "${PYTEST_LOG}"
 
+      - name: Publish Coverage Summary
+        if: ${{ always() }}
+        shell: python
+        run: |
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          xml_path = Path(os.environ["COVERAGE_XML"])
+          if not xml_path.is_file():
+              raise SystemExit(0)
+
+          root = ET.parse(xml_path).getroot()
+          total_rate = float(root.attrib.get("line-rate", "0")) * 100.0
+          lines_covered = int(root.attrib.get("lines-covered", "0"))
+          lines_valid = int(root.attrib.get("lines-valid", "0"))
+
+          groups = [
+              ("Overall", None),
+              ("LLM Drawing Tools (`tools/`)", "tools/"),
+              ("Vector Layout & Primitives (`graphics/layout/`, `graphics/primitives/`)", ("graphics/layout/", "graphics/primitives/")),
+              ("Observability (`adapters/observability/`)", "adapters/observability/"),
+          ]
+
+          classes = list(root.findall(".//class"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print(f"### Coverage Report (py{os.environ['PYTHON_VERSION']} / {os.environ['ARCH']})\n", file=summary)
+              print("| Scope | Covered / Valid | Line Coverage |", file=summary)
+              print("| --- | ---: | ---: |", file=summary)
+              print(f"| Overall | {lines_covered} / {lines_valid} | {total_rate:.2f}% |", file=summary)
+              for label, prefix in groups[1:]:
+                  prefixes = (prefix,) if isinstance(prefix, str) else prefix
+                  matched = [c for c in classes if any(c.attrib.get("filename", "").startswith(p) for p in prefixes)]
+                  cov = sum(sum(1 for ln in c.findall("./lines/line") if int(ln.attrib.get("hits", "0")) > 0) for c in matched)
+                  tot = sum(len(c.findall("./lines/line")) for c in matched)
+                  pct = (cov / tot * 100.0) if tot else 0.0
+                  print(f"| {label} | {cov} / {tot} | {pct:.2f}% |", file=summary)
+
       - name: Show Failure Diagnostics
         if: ${{ failure() }}
         run: |
           echo "==== Last 200 lines of pytest log ===="
           tail -n 200 "${PYTEST_LOG}" || true
-          echo "==== Environment ===="
-          env | sort
           echo "==== Workspace files ===="
           ls -la
 
