@@ -1,6 +1,6 @@
 [project]
 name = "entari-plugin-htmlrender"
-version = "0.2.0"
+version = "0.2.1"
 description = "提供 HTML、Markdown、模板渲染与独立栅格场景能力"
 readme = "README.md"
 authors = [{ name = "Tacrolimus", email = "balconyjh@gmail.com" }]
