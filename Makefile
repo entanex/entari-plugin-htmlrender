@@ -93,12 +93,22 @@ build-artifacts: sync-build clean-dist ## Build manual release artifacts (wheel 
 
 ##@ Testing
 
-.PHONY: test test-ci check-browser-install test-local install-browser remote-smoke remote-smoke-build remote-smoke-down
+.PHONY: test test-ci test-tools check-browser-install test-local install-browser remote-smoke remote-smoke-build remote-smoke-down
 test: test-ci ## Run CI profile tests in parallel.
 
 test-ci: ensure-uv ## Run CI profile tests in parallel.
 	@echo "==> Running CI test profile"
 	HTMLRENDER_TEST_PROFILE=ci $(PYTEST) $(PYTEST_PARALLEL) --cov-fail-under=$(COVERAGE_FAIL_UNDER) tests
+
+test-tools: ensure-uv ## Run LLM drawing tools tests with focused coverage report.
+	@echo "==> Running LLM drawing tools tests with coverage"
+	$(PYTEST) -o addopts="" \
+		--cov=entari_plugin_htmlrender.tools \
+		--cov=entari_plugin_htmlrender.graphics.primitives \
+		--cov=entari_plugin_htmlrender.graphics.layout \
+		--cov-report=term-missing \
+		--cov-fail-under=85 \
+		tests/tools
 
 check-browser-install: ## Check local Playwright browser installation.
 	@echo "==> Checking project-local Playwright browser installation"
