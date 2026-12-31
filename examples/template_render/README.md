@@ -1,5 +1,19 @@
 # 本地模板渲染
 
+## 个人资料卡
+
+`render_profile(service, "Ada Lovelace")` 使用 [profile.html](templates/profile.html) 和 [style.css](templates/style.css) 生成下图。
+
+![Ada Lovelace 的资料卡，等级 42，连续 128 天，15 个插件，3.2k 条消息](output/profile.png)
+
+## 纯文本
+
+`render_plain_text(service, "Hello, Entari!\nYour profile is ready.")` 输出透明背景的黑色文字，建议在浅色背景下查看[原图](output/text.png)。
+
+![两行纯文本，Hello, Entari! 和 Your profile is ready.](output/text.png)
+
+## 运行方式
+
 [`example.py`](example.py) 展示 Entari handler 获得 DI 注入的`HtmlRenderService` 后，如何通过 `service.renderer` rasterize `TemplateRef` 与文本。模块只返回`RenderedImage`，不绑定任何消息 adapter。
 
 静态模板推荐使用 Takumi，无需安装浏览器：

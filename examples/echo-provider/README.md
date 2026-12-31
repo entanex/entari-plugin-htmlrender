@@ -1,5 +1,9 @@
 # Echo Provider
 
+<img src="output/echo.png" width="96" height="96" alt="Echo 返回的紫色色块">
+
+上方将 [1 × 1 的原始 PNG](output/echo.png) 放大至 96 × 96 显示。使用下方配置调用 `rasterize_html("<p>echo</p>")`，唯一像素的颜色为 `#663399`。
+
 这是一个最小第三方 Provider distribution：它不依赖浏览器或 native renderer，每次 rasterize 操作都返回配置颜色的 1×1 PNG。
 
 ```bash

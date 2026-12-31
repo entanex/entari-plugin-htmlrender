@@ -1,5 +1,9 @@
 # Takumi capability
 
+下面是 `render_takumi_card(takumi, "Hello, Takumi!")` 返回的 [SVG 原图](output/card.svg)，尺寸为 640 × 240。
+
+![Takumi 渲染的深色卡片，标题为 Hello, Takumi!](output/card.svg)
+
 安装 Takumi 后端，无需安装浏览器：
 
 ```bash
