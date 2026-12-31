@@ -21,7 +21,7 @@ icon: lucide/zap
     适合绝大多数静态卡片、帮助菜单、Markdown 和 Jinja2 模板渲染：
 
     ```bash
-    uv add "entari-plugin-htmlrender[takumi]>=0.2.0"
+    uv add "entari-plugin-htmlrender[takumi]>=0.2.1"
     ```
 
     主流 Linux / macOS / Windows 平台均提供预编译包，无需安装 Rust 工具链。详情见 [Takumi 平台要求](../configuration/takumi.md#platform-requirements)。
@@ -31,7 +31,7 @@ icon: lucide/zap
     需要执行 JavaScript、截取外部网页或渲染 Markdown 数学公式时使用：
 
     ```bash
-    uv add "entari-plugin-htmlrender[playwright]>=0.2.0"
+    uv add "entari-plugin-htmlrender[playwright]>=0.2.1"
     ```
 
     - **远程模式（推荐）**：只需安装上述 Python 客户端，浏览器由独立服务提供，无需在机器人宿主机下载浏览器。
@@ -43,10 +43,10 @@ icon: lucide/zap
 
     ```bash
     # 选择 Pillow（通用、零系统库依赖）
-    uv add "entari-plugin-htmlrender[pillow]>=0.2.0"
+    uv add "entari-plugin-htmlrender[pillow]>=0.2.1"
 
     # 或选择 Skia（高性能矢量绘图）
-    uv add "entari-plugin-htmlrender[skia]>=0.2.0"
+    uv add "entari-plugin-htmlrender[skia]>=0.2.1"
     ```
 
 === "组合安装"
@@ -54,7 +54,7 @@ icon: lucide/zap
     多个可选依赖可以用逗号组合在一起：
 
     ```bash
-    uv add "entari-plugin-htmlrender[takumi,pillow]>=0.2.0"
+    uv add "entari-plugin-htmlrender[takumi,pillow]>=0.2.1"
     ```
 
 ## 第二步：配置 Entari
@@ -115,6 +115,14 @@ plugins:
 
 !!! warning "不要把渲染对象存到全局变量"
     Entari 支持插件热重载与卸载。每次重载后旧的 `HtmlRenderService` 和 `HtmlRenderer` 都会被关闭。请在每次处理事件时通过依赖注入获取，不要缓存在模块级全局变量里。
+
+### 检查渲染结果
+
+上面两种写法使用相同的输入。下图由 Takumi 按默认浅色主题渲染，逻辑宽度为 720，实际输出为 1440 × 241 的 PNG。
+
+![Hello, Entari 标题和一行正文](../assets/examples/quickstart.png)
+
+要改用深色背景，在 `plugins.htmlrender.html` 下设置 `markdown_theme: dark`，然后重载插件。可对照[浅色和夜间模式](../guides/rendering.md#markdown-theme)，或查看[五个示例项目的实际输出](../guides/examples.md)。
 
 ## 需要浏览器能力时
 

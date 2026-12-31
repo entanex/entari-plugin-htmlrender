@@ -22,6 +22,8 @@ flowchart LR
     F --> G["基于同一标签部署\nMike 版本化文档"]
 ```
 
+合并前请核对[五项必过检查](testing-and-ci.md)。其中 `Required Checks` 会汇总 Linux 质量检查、发行包验证、远程浏览器和 Entari 加载结果。手动触发的自托管 macOS 测试不会替代自动打标所需的 `main` 推送记录。
+
 ### 本地预演与打包验证
 
 发版前如需在本地验证 Wheel / Sdist 内容与隔离安装：
@@ -46,7 +48,7 @@ make build-artifacts # 执行 uv build --no-sources、twine check 与 verify_dis
 - **正式版本**：位于 `/<version>/`，同时按 PEP 440 比较结果决定是否更新 `latest` 别名（补发旧版本维护文档时不会把 `latest` 回退到旧版）。
 - **并发保护**：发布脚本通过重新拉取 `gh-pages`、非强制推送与有限次冲突重试来避免覆盖。
 - **PR 预览**：部署在 `/pr-preview/pr-<NUMBER>/`，不写入 Mike 版本索引，PR 关闭后自动清理。
-- **本地命令**：`make docs-deploy VERSION=0.2.0`（本地部署测试）、`make docs-list`（查看已部署版本）。
+- **本地命令**：`make docs-deploy VERSION=0.2.1`（本地部署测试）、`make docs-list`（查看已部署版本）。
 
 ---
 

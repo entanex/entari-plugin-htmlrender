@@ -65,7 +65,7 @@ async def screenshot_element(service: HtmlRenderService, url: str) -> RenderedIm
 
 === "TakumiAPI（完整托管接口）"
 
-    提供编译复用、布局测量、动图帧编码与动态字体缓存：
+    参见 [Takumi 文档、位图与公式](takumi.md)，了解 0.5 的原生文档编译、资源探测、一次绘制多次编码和本地 MathJax。以下接口仍可继续使用。
 
     - **编译复用**：`compile_html(...)` 返回绑定当前租约的 `TakumiCompiledDocument`，可多次测量或渲染。
     - **布局测量**：获取元素实际排版尺寸。

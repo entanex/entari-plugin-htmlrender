@@ -71,6 +71,27 @@ extra_javascript:
 plugins:
   - search
   - tags
+  - meta-descriptions:
+      trim: true
+      max_length: 160
+      fallback_if_short: true
+  - git-revision-date-localized:
+      type: date
+      locale: zh
+      timezone: Asia/Shanghai
+      enable_creation_date: true
+      fallback_to_build_date: true
+      strict: false
+      exclude:
+        - index.md
+  - git-authors:
+      show_email_address: false
+      show_contribution: true
+      sort_authors_by: contribution
+      fallback_to_empty: true
+      strict: false
+      exclude:
+        - index.md
   - mkdocstrings:
       default_handler: python
       handlers:
@@ -89,6 +110,10 @@ plugins:
             show_source: false
   - llmstxt:
       full_output: llms-full.txt
+      markdown_description: >-
+        entari-plugin-htmlrender 是面向 Entari 的可插拔图片渲染基础设施，支持 Takumi、
+        Playwright、Pillow/Skia 绘图与内置 LLM 绘图工具。
+      preprocess: scripts/llmstxt_preprocess.py
       # Keep chapter membership and reading order aligned with nav.
       sections:
         首页:
@@ -99,10 +124,12 @@ plugins:
           - start/migration-v0.2.md
           - changelog.md
         使用指南:
+          - guides/examples.md
           - guides/rendering.md
           - guides/templates-and-resources.md
           - guides/python-drawing.md
           - guides/browser-and-capabilities.md
+          - guides/takumi.md
           - guides/best-practices.md
         配置与部署:
           - configuration/overview.md
@@ -121,6 +148,7 @@ plugins:
           - project/contributing.md
           - project/testing-and-ci.md
           - project/release-and-governance.md
+          - project/llm-drawing-tools.md
 
 # Additional configuration
 extra:
@@ -218,10 +246,12 @@ nav:
       - 从 0.1 升级到 0.2: start/migration-v0.2.md
       - 更新日志: changelog.md
   - 使用指南:
+      - 示例与渲染结果: guides/examples.md
       - 渲染 HTML、Markdown 与文本: guides/rendering.md
       - Jinja2 模板与资源加载: guides/templates-and-resources.md
       - Python 绘图（Pillow / Skia）: guides/python-drawing.md
       - 浏览器操作与引擎专属能力: guides/browser-and-capabilities.md
+      - Takumi 文档、位图与公式: guides/takumi.md
       - 生产最佳实践: guides/best-practices.md
   - 配置与部署:
       - 配置总览与运行机制: configuration/overview.md
@@ -240,3 +270,4 @@ nav:
       - 参与贡献与本地开发: project/contributing.md
       - 测试矩阵与 CI 流水线: project/testing-and-ci.md
       - 发布流程、文档版本与仓库治理: project/release-and-governance.md
+      - LLM 内置绘图工具: project/llm-drawing-tools.md

@@ -63,7 +63,7 @@ plugins:
 先安装可选依赖：
 
 ```bash
-uv add "entari-plugin-htmlrender[filehost]>=0.2.0"
+uv add "entari-plugin-htmlrender[filehost]>=0.2.1"
 ```
 
 ### 关键配置（`resources.filehost`）
@@ -129,7 +129,10 @@ plugins:
     observability:
       prometheus: true
       sentry: false
+      redact_sensitive_data: true # 默认开启：自动脱敏 Token、密钥、邮箱、URL 查询串与本地路径
 ```
+
+`redact_sensitive_data` 默认值为 `true`，在向 Sentry Span 导出错误信息及属性时自动对敏感片段脱敏；内置 LLM 绘图工具（`tools.*`）上报的 Span 与指标仅包含工具名、后端、状态与错误码，绝不导出原始参数、会话标识或附件内容。
 
 导出指标均采用低基数标签（`op`、`backend`、`status`）：
 

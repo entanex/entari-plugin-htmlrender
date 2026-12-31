@@ -41,6 +41,12 @@ icon: lucide/book-marked
     options:
       heading_level: 3
 
+## LLM 绘图工具（`entari_plugin_htmlrender.tools`）
+
+::: entari_plugin_htmlrender.tools
+    options:
+      heading_level: 3
+
 ## 独立组装（`entari_plugin_htmlrender.composition`）
 
 ::: entari_plugin_htmlrender.composition

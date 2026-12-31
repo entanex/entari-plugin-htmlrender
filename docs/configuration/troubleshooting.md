@@ -25,6 +25,11 @@ icon: lucide/life-buoy
 
 ## 按现象排查
 
+??? question "Markdown 导出的 JPEG 有黑边，或者夜间模式仍然显示白底"
+    1. 检查插件版本。0.2.1 的两套内置主题都会覆盖整个画布，包括正文两侧和固定高度下方的空白。
+    2. 确认 [`markdown_theme`](../guides/rendering.md#markdown-theme) 写在 `plugins.htmlrender.html` 下，重载插件后再渲染。
+    3. 暂时移除调用中的 `stylesheet` 参数和 Markdown 内手动添加的 `<style>`。如果恢复正常，请在自定义样式中给 `html, body` 指定不透明背景色，并核对正文颜色。
+
 ??? question "Takumi 渲染中文全是方块或乱码"
     Takumi 默认内置字体不包含完整中文字形。请同时检查三件事：
 

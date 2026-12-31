@@ -53,7 +53,7 @@ plugins:
 === "Pillow"
 
     ```bash
-    uv add "entari-plugin-htmlrender[pillow]>=0.2.0"
+    uv add "entari-plugin-htmlrender[pillow]>=0.2.1"
     ```
 
     - 依赖 `pillow>=12.0.0`。
@@ -63,7 +63,7 @@ plugins:
 === "Skia"
 
     ```bash
-    uv add "entari-plugin-htmlrender[skia]>=0.2.0"
+    uv add "entari-plugin-htmlrender[skia]>=0.2.1"
     ```
 
     - 依赖 `skia-python>=144.0.post2`。

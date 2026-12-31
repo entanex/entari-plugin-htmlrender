@@ -8,6 +8,16 @@ icon: lucide/arrow-up-circle
 
 `0.2.0` 对底层架构、依赖拆分、网络安全策略与数学公式解析进行了重要重构。请按下方清单逐项核对迁移。
 
+## 从 0.2.0 更新到 0.2.1
+
+使用 Takumi 的项目需同步升级到 `takumi-py>=0.5.0`。如果手动固定过旧版依赖，请先更新约束。
+
+```bash
+uv add "entari-plugin-htmlrender[takumi]>=0.2.1"
+```
+
+原来的 `rasterize_markdown()` 调用可以继续使用。内置模板已移除默认外边距并铺满画布。如果曾在 Markdown 开头插入白色背景来修复 JPEG 黑边，请移除这段临时样式，再启用[夜间模式](../guides/rendering.md#markdown-theme)。使用自定义 `stylesheet` 的项目仍需自行指定背景。
+
 ## 升级核对清单
 
 - [ ] 升级运行环境：Python `>=3.11, <4.0`，Entari `>=0.19.4, <0.20.0`
@@ -33,10 +43,10 @@ icon: lucide/arrow-up-circle
 
 ```bash
 # 静态渲染（推荐迁移目标，无需浏览器）
-uv add "entari-plugin-htmlrender[takumi]>=0.2.0"
+uv add "entari-plugin-htmlrender[takumi]>=0.2.1"
 
 # 需要浏览器能力时
-uv add "entari-plugin-htmlrender[playwright]>=0.2.0"
+uv add "entari-plugin-htmlrender[playwright]>=0.2.1"
 ```
 
 如果你打算把原有的静态模板从 Playwright 迁移到 Takumi：
@@ -97,9 +107,9 @@ Pillow 与 Skia 不再归属于 HTML Provider，而是独立的 `graphics` 配�
 - 可通过 `graphics.backends: [pillow, skia]` 同时启用多个绘图后端。
 - 新增 `graphics.drawings`（对应 `DrawingRenderer`），可直接注册和热重载 Python 绘图函数。
 
-### 7. Takumi 0.4 接口调整
+### 7. Takumi 依赖与接口调整
 
-- 依赖升级为 `takumi-py>=0.5.0`。
+- 插件 0.2.0 要求 `takumi-py>=0.4.0`，0.2.1 将最低版本提高至 `0.5.0`。
 - 字体子集配置中，`subset_of` 已弃用，请改用相同的 `name` 配合 `unicode_range` 区间区分不同字集。
 - `lease_api()` 新增编译缓存、布局测量、动图编码（WebP/APNG 最高 90 FPS，GIF 最高 50 FPS）与动态字体缓存接口，并新增 `cache_max_bytes` 和 `font_cache_max_bytes` 配置项。
 
