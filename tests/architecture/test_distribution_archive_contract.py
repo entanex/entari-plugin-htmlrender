@@ -75,10 +75,11 @@ def _release_metadata(takumi_specifier: str = ">=0.5.0") -> Message:
         metadata["Requires-Dist"] = requirement
     for extra, requirements in OPTIONAL_REQUIREMENTS.items():
         for requirement in requirements:
-            if requirement.startswith("takumi-py"):
+            if extra == "takumi":
                 requirement = f"takumi-py{takumi_specifier}"
             metadata["Requires-Dist"] = f'{requirement}; extra == "{extra}"'
-            metadata["Requires-Dist"] = f'{requirement}; extra == "all"'
+            if extra != "takumi":
+                metadata["Requires-Dist"] = f'{requirement}; extra == "all"'
     return metadata
 
 

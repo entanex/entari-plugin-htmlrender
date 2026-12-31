@@ -7,7 +7,7 @@
 安装 Takumi 后端，无需安装浏览器：
 
 ```bash
-uv add "entari-plugin-htmlrender[takumi]>=0.2.0"
+uv add "entari-plugin-htmlrender[takumi]>=0.2.1"
 ```
 
 [`example.py`](example.py) 中的业务函数接收 `TakumiCapability`，再通过 `lease_session()` 租用受管理的 `TakumiSession`。Entari handler 注入 `HtmlRenderService` 后，将 `service.capabilities.takumi` 传给这个函数；插件不直接注入 `TakumiCapability`。租约不能逃逸出异步上下文，也不应保存为进程级单例。
@@ -27,4 +27,14 @@ plugins:
 
 中文等字符需要配置覆盖相应字符的字体，见 [Takumi 字体配置](../../docs/configuration/takumi.md#字体配置)。默认字体适合先运行本示例的英文内容。
 
-插件当前未接入上游 `Document`、`RasterImage` 与 MathJax API；Markdown 数学公式仍依赖 KaTeX JavaScript，应使用[远程 Playwright](../../docs/configuration/playwright.md)。
+## 本地公式与多格式编码
+
+```bash
+uv add "entari-plugin-htmlrender[takumi-math]>=0.2.1"
+```
+
+`render_equation(takumi)` 通过 `lease_api()` 调用 MathJax，将公式片段嵌入 `Document`，使用 `rasterize()` 绘制一次，再分别输出 [PNG](output/equation.png) 和 [JPEG](output/equation.jpg)。
+
+![本地排版的积分公式](output/equation.png)
+
+[托管文档接口](../../docs/guides/takumi.md) 也支持资源探测、显式 CSS 字体加载与缓存统计。Markdown 内的 KaTeX 脚本仍需要 Playwright。

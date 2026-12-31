@@ -8,7 +8,7 @@ from .runtime import TakumiRuntimeState, render_defaults
 from .source import materialize_takumi_document
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
     from entari_plugin_htmlrender.preparation import PreparedHtml, RasterOptions
     from entari_plugin_htmlrender.resources.config import ResourceMaterializationPolicy
@@ -68,6 +68,8 @@ async def render_prepared_html(
     draw_debug_border: bool = False,
     time_ms: int = 0,
     dithering: Literal["none", "ordered-bayer", "floyd-steinberg"] = "none",
+    color_scheme: Literal["light", "dark"] | None = None,
+    grapheme_images: Mapping[str, str] | None = None,
     lang: str | None = None,
     font_families: Sequence[str] | None = None,
     keyframes: object | None = None,
@@ -81,6 +83,7 @@ async def render_prepared_html(
         stylesheets=stylesheets,
         images=images,
         resolve_mode=resolve_mode,
+        image_sources=(grapheme_images or {}).values(),
     )
     native_options = render_defaults(state, images=document.images)
     native_options.update(
@@ -97,6 +100,10 @@ async def render_prepared_html(
         native_options["quality"] = quality
     if lossless is not None:
         native_options["lossless"] = lossless
+    if color_scheme is not None:
+        native_options["color_scheme"] = color_scheme
+    if grapheme_images is not None:
+        native_options["grapheme_images"] = dict(grapheme_images)
     if lang is not None:
         native_options["lang"] = lang
     if font_families is not None:

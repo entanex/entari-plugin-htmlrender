@@ -106,6 +106,7 @@ class TakumiConfig(BaseModel):
     html_options: TakumiHtmlOptionsConfig = Field(
         default_factory=TakumiHtmlOptionsConfig
     )
+    color_scheme: Literal["light", "dark"] = "light"
     default_lang: str | None = None
     font_families: list[str] = Field(default_factory=list)
 
